@@ -40,6 +40,8 @@ export const BASE_COPY = {
   'auth.forgotLink': 'Forgot password?',
   'auth.noAccount': 'Don’t have an account?',
   'auth.createLink': 'Create an account',
+  'auth.demoHint': 'Demo account: {email} / {password}',
+  'auth.useDemo': 'Fill in demo account',
   'auth.err.generic': 'Email or password is incorrect.',
   'auth.err.empty': 'Enter your email and password to log in.',
   'auth.register.title': 'Create your account',
