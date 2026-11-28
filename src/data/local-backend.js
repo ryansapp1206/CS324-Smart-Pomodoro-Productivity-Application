@@ -32,9 +32,10 @@ import {
   validateSignUp,
 } from './model.js';
 import { mergeSnapshots, sanitizeSnapshot } from '../sync/merge.js';
+import { DEMO_USER, createDemoData } from './demo-data.js';
 
 const BACKEND = 'local';
-const LEGACY_DEMO_USER_ID = 'u_demo'; // the old built-in demo account, removed on upgrade
+const LEGACY_DEMO_USER_ID = 'u_demo'; // the prototype's demo account, not carried over (a fresh one is added below)
 
 /** PBKDF2, so a copied storage file is slow to guess passwords from. */
 async function hashPassword(password, salt) {
@@ -87,8 +88,28 @@ async function migrateLegacy() {
   return store;
 }
 
+/**
+ * Adds the demo account (src/data/demo-data.js) to the store if no account
+ * uses the demo email yet. Returns true if it was added.
+ */
+async function addDemoAccount(store) {
+  if (store.users[DEMO_USER.email]) return false;
+  const salt = newSalt();
+  store.users[DEMO_USER.email] = {
+    id: DEMO_USER.id,
+    email: DEMO_USER.email,
+    displayName: DEMO_USER.displayName,
+    salt,
+    passwordHash: await hashPassword(DEMO_USER.password, salt),
+    createdAt: nowIso(),
+  };
+  store.data[DEMO_USER.id] = { ...emptyAccount(), ...createDemoData() };
+  return true;
+}
+
 async function loadStore() {
   const store = (await storage.get(STORAGE_KEYS.localStore)) || (await migrateLegacy()) || { users: {}, data: {} };
+  if (await addDemoAccount(store)) await storage.set(STORAGE_KEYS.localStore, store);
   return store;
 }
 
