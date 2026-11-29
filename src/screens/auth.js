@@ -4,10 +4,11 @@
    ===================================================================== */
 
 import { escapeHtml } from '../core/utils.js';
-import { spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
+import { icon, spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
 import { t, decoration } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
 import { isValidEmail, PASSWORD_MIN, DISPLAY_NAME_MAX } from '../data/model.js';
+import { DEMO_USER } from '../data/demo-data.js';
 import { signIn } from '../app/account.js';
 import { actionButton, banner, errorMessage } from '../ui/components.js';
 
@@ -81,6 +82,14 @@ function passwordHint(length) {
 
 function loginScreen(app) {
   const notice = app.ui.notice ? banner('success', 'check', app.ui.notice) : '';
+  // The local backend adds the demo account (src/data/demo-data.js) on every device.
+  const demoHint =
+    data.backendKind === 'local'
+      ? `<div class="demo-hint">${icon('info')}<div>
+           <div>${t('auth.demoHint', { email: DEMO_USER.email, password: DEMO_USER.password })}</div>
+           ${actionButton('fillDemoAccount', t('auth.useDemo'), { className: 'btn-link' })}
+         </div></div>`
+      : '';
   return `
     <form data-form="login" novalidate>
       <h1>${t('auth.login.title')}</h1>
@@ -97,6 +106,7 @@ function loginScreen(app) {
         ${t('auth.noAccount')}
         ${actionButton('goToAuthScreen', t('auth.createLink'), { arg: 'register', className: 'btn-link' })}
       </p>
+      ${demoHint}
     </form>`;
 }
 
@@ -299,6 +309,13 @@ export const forms = {
 /* ------------------------------ Actions ------------------------------ */
 
 export const actions = {
+  fillDemoAccount(app) {
+    app.ui.authForm.email = DEMO_USER.email;
+    app.ui.authForm.password = DEMO_USER.password;
+    app.ui.errors = {};
+    app.ui.focusAfterRender = 'submit-login';
+    app.render();
+  },
   goToAuthScreen(app, screen) {
     Object.assign(app.ui, { screen, errors: {}, notice: null, showPassword: false });
     app.ui.focusAfterRender = screen === 'register' ? 'authForm.name' : 'authForm.email';

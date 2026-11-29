@@ -2,8 +2,10 @@
    DEV CONSOLE (development only, remove or keep hidden before release)
    A small panel for testing faster: timer speed (1×, 10×, 60×) and
    "End session now".
-   - Only exists when CONFIG.devTools is true (src/config.js).
+   - Available to the demo account (src/data/demo-data.js), or to every
+     account when CONFIG.devTools is true (src/config.js).
    - Hidden until opened: add ?dev to the address, or press Ctrl+Shift+D.
+     It closes by itself when you log out of the demo account.
    Everything it does goes through the timer service's dev commands
    (setSpeed, endNow in src/services/timer-service.js).
    ===================================================================== */
@@ -11,24 +13,31 @@
 import { icon } from '../core/icons.js';
 import { CONFIG } from '../config.js';
 import { handleTimerCommand } from '../services/index.js';
+import { DEMO_USER } from '../data/demo-data.js';
 
 const SPEEDS = [1, 10, 60];
 let panel = null;
+let openWhenAllowed = false; // ?dev in the address: open once the demo account is signed in
+
+/** The demo account always gets the console; other accounts only when CONFIG.devTools is on. */
+function isAllowed(app) {
+  return CONFIG.devTools || Boolean(app.user && app.user.id === DEMO_USER.id);
+}
 
 export function startDevConsole(app) {
-  if (!CONFIG.devTools) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = new URL('./console.css', import.meta.url).href;
   document.head.appendChild(link);
 
-  if (new URLSearchParams(location.search).has('dev')) open(app);
+  openWhenAllowed = new URLSearchParams(location.search).has('dev');
   document.addEventListener('keydown', (event) => {
-    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'd') {
+    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'd' && isAllowed(app)) {
       event.preventDefault();
       panel ? close() : open(app);
     }
   });
+  refreshDevConsole(app);
 }
 
 function open(app) {
@@ -70,7 +79,15 @@ async function onClick(app, event) {
   draw(app);
 }
 
-/** Keep the panel's buttons in step when the timer changes elsewhere. */
+/**
+ * Keep the panel in step with the app: called after every render and timer
+ * change. Opens it for ?dev once allowed, and closes it after logging out.
+ */
 export function refreshDevConsole(app) {
+  if (panel && !isAllowed(app)) return close();
+  if (!panel && openWhenAllowed && isAllowed(app)) {
+    openWhenAllowed = false;
+    return open(app);
+  }
   draw(app);
 }

@@ -12,6 +12,7 @@ import { renderSignedIn } from '../screens/shell.js';
 import { actionButton } from '../ui/components.js';
 import { icon } from '../core/icons.js';
 import { updateTabTitle } from '../services/notify.js';
+import { refreshDevConsole } from '../dev/console.js';
 
 export function renderApp(app) {
   const focused = document.activeElement;
@@ -33,6 +34,7 @@ export function renderApp(app) {
   app.screenHost.innerHTML = app.user ? renderSignedIn(app) : renderAuthScreens(app);
   app.root.style.setProperty('--mode', `var(--mode-${app.timer.mode})`);
   updateTabTitle(app.timer, app.settings()); // the app name can change with the theme
+  refreshDevConsole(app); // the demo account's dev console opens and closes with sign-in
 
   const content = app.screenHost.querySelector('.content');
   if (content && oldScrollKey && content.dataset.scrollKey === oldScrollKey) content.scrollTop = oldScrollTop;
