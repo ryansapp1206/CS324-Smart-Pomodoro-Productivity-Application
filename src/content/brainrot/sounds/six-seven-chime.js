@@ -7,8 +7,10 @@ export default {
   price: 150,
   icon: 'music', // from src/core/icons.js
   /** Notes to play. `event` is 'sessionEnd' or 'breakEnd'. See src/audio/player.js for the note format. */
-  notes: () => [
-    { frequency: 660, duration: 0.28, wave: 'square', volume: 0.08 },
-    { frequency: 784, startAt: 0.32, duration: 0.4, wave: 'square', volume: 0.08 },
-  ],
+  files: {
+    sessionEnd: new URL('./67-regular.mp3', import.meta.url).href,
+    default: new URL('./67-russian.mp3', import.meta.url).href, // every other event
+  },
+  preview: ['sessionEnd', 'default'], // what the Shop's preview button plays
+
 };

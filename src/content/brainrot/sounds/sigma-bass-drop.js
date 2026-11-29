@@ -7,8 +7,11 @@ export default {
   price: 250,
   icon: 'volume', // from src/core/icons.js
   /** Notes to play. `event` is 'sessionEnd' or 'breakEnd'. See src/audio/player.js for the note format. */
-  notes: () => [
-    { frequency: 220, slideTo: 38, duration: 0.9, wave: 'sawtooth', volume: 0.12 },
-    { frequency: 110, slideTo: 30, duration: 1, volume: 0.3 },
-  ],
+  files: {
+    sessionEnd: new URL('.sigma-tate.mp3', import.meta.url).href,
+    setComplete: new URL('./sigma-knop.mp3', import.meta.url).href,
+    achievement: new URL('./gigachad-music.mp3', import.meta.url).href,
+    default: new URL('./gigachad-music.mp3', import.meta.url).href,
+  },
+  preview: ['sessionEnd', 'default'], // played one after the other
 };
