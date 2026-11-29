@@ -12,6 +12,8 @@ import light from './themes/light/theme.js';
 import dark from './themes/dark/theme.js';
 import ocean from './themes/ocean/theme.js';
 import classicBeep from './sounds/classic-beep.js';
+import oceanChime from './sounds/ocean-chime.js';   
+import anchor from './avatars/anchor.js';
 
 export default {
   id: 'professional',
@@ -27,6 +29,6 @@ export default {
 
   /** Shown in this order in Settings and the Shop. */
   themes: [light, dark, ocean],
-  sounds: [classicBeep],
-  avatars: [], // "Initials" is built in; add professional profile pictures here
+  sounds: [classicBeep, oceanChime],  
+  avatars: [anchor], // "Initials" is built in; add professional profile pictures here
 };
