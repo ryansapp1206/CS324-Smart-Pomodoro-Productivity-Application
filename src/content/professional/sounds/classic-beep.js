@@ -1,6 +1,7 @@
 /* Classic Beep sound pack (the professional default). Synthesized in the
    browser: no audio files. Calm and short for every sound event. */
 
+// Note frequencies in Hz.
 const C5 = 523;
 const E5 = 659;
 const G5 = 784;
@@ -33,5 +34,6 @@ export default {
   price: 0,
   icon: 'bell', // from src/core/icons.js
   events: Object.keys(SOUNDS), // the events this pack has its own sound for
+  // Any event without its own notes uses the session-end sound.
   notes: (event) => SOUNDS[event] || SOUNDS.sessionEnd,
 };
