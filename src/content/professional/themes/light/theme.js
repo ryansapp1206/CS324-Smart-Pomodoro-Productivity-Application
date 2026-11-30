@@ -51,6 +51,8 @@ export default {
     'shadow-sm': '0 1px 2px rgba(28,25,23,.06), 0 1px 3px rgba(28,25,23,.08)',
     'shadow-md': '0 10px 28px rgba(28,25,23,.16)',
   },
+  // Text overrides for this theme only (on top of the ecosystem's copy); empty = none.
   copy: {},
+  // Optional HTML for decoration slots (e.g. 'celebration', 'timer-background'); see src/content/README.md.
   decorations: {},
 };

@@ -14,6 +14,8 @@ export default {
   price: 200,
   icon: 'bat', // from src/core/icons.js
   files: {
+    // new URL(…, import.meta.url) resolves each file next to this module, so the
+    // paths work wherever the app is hosted (GitHub Pages subfolder, extension, localhost).
     sessionEnd: new URL('./tung-tung-tung-sahur.mp3', import.meta.url).href,
     setComplete: new URL('./choir.mp3', import.meta.url).href,
     achievement: new URL('./choir.mp3', import.meta.url).href,

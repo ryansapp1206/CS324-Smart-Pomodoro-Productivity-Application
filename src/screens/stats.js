@@ -14,6 +14,7 @@ import * as data from '../data/index.js';
 import { saveChange } from '../app/saving.js';
 import { shareSettings } from '../app/account.js';
 
+// Total focus minutes on one day ('YYYY-MM-DD', local time).
 const minutesOn = (sessions, dayKey) =>
   sessions.filter((session) => toDayKey(session.startedAt) === dayKey).reduce((total, session) => total + session.durationMinutes, 0);
 
@@ -34,6 +35,7 @@ function saveAchievementsCollapsed(app, collapsed) {
   });
 }
 
+// Currency balance with a link to the Shop and a line explaining how it's earned.
 function balanceCard(app) {
   const rewards = { s: REWARDS.focusSession, t: REWARDS.taskDone, a: REWARDS.achievement };
   return `
@@ -52,6 +54,7 @@ export function statsScreen(app) {
   return balanceCard(app) + (app.data.sessions.length ? statsDetails(app) : statsEmptyState() + (achievementsVisible(app) ? achievementsCard(app) : ''));
 }
 
+// Shown before the first focus session, with a button that starts one.
 function statsEmptyState() {
   return `
     <div class="empty" style="padding:20px">
@@ -93,10 +96,13 @@ function weeklyChartCard(app) {
 
   const chart = { width: 336, height: 150, baseline: 120, barWidth: 26, maxBarHeight: 96 };
   const slotWidth = chart.width / days.length;
+  // The y-axis top is the busiest day rounded up to a half hour (at least 1 hour),
+  // so bars are compared on a round scale.
   const axisMax = Math.ceil(Math.max(60, ...days.map((d) => d.minutes)) / 30) * 30;
 
   const bars = days
     .map((day, index) => {
+      // A day with any focus time gets at least a 3px bar so it's visibly not zero.
       const height = day.minutes ? Math.max(3, Math.round((day.minutes / axisMax) * chart.maxBarHeight)) : 0;
       const x = index * slotWidth + (slotWidth - chart.barWidth) / 2;
       const center = x + chart.barWidth / 2;
@@ -112,6 +118,7 @@ function weeklyChartCard(app) {
     .join('');
 
   const weekTotal = days.reduce((total, day) => total + day.minutes, 0);
+  // Ties go to the earlier day.
   const bestDay = days.reduce((best, day) => (day.minutes > best.minutes ? day : best), days[0]);
   const summary = weekTotal
     ? t('stats.weekSummary', { total: formatDuration(weekTotal), day: formatDate(bestDay.date, { weekday: 'long' }) })
@@ -125,6 +132,7 @@ function weeklyChartCard(app) {
     </section>`;
 }
 
+// Current and best daily streak.
 function streakCard(app) {
   const progress = calculateProgress(app.data);
   return `
@@ -210,6 +218,7 @@ export const actions = {
     saveAchievementsCollapsed(app, !app.settings().achievementsCollapsed);
   },
 
+  // Empty state button: go to the Timer and start a focus session (switching to Focus first if needed).
   startFocusing(app) {
     app.navigate('timer');
     if (app.timer.status !== 'idle') return;

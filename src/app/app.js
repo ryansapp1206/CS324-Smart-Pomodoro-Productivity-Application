@@ -25,6 +25,7 @@ import { playSound } from '../services/sound.js';
 import { renderApp, renderToasts } from './render.js';
 import { emptySyncView } from './sync-client.js';
 
+// Lower rank sorts first. Tasks with no priority get rank 3 (last) in sortTasks().
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 
 export class App {
@@ -45,6 +46,9 @@ export class App {
     this.alert = null; // session-complete card
     this.sync = emptySyncView(); // device sync over the local network (src/app/sync-client.js)
 
+    // Three fixed layers: the screen (redrawn on every render), toasts/alerts (drawn
+    // separately so they don't wipe typed input), and a hidden live region that
+    // screen readers read aloud (see announce()).
     hostElement.innerHTML = `
       <div class="app-host" style="height:100%"></div>
       <div class="toast-layer"></div>
@@ -55,24 +59,29 @@ export class App {
     this.announcer = hostElement.querySelector('[data-announcer]');
   }
 
+  // Redraw the current screen from state (see render.js).
   render() {
     renderApp(this);
   }
 
+  // Redraw only the toast and alert layer.
   renderToasts() {
     renderToasts(this);
   }
 
   /* ----------------------------- Account data ----------------------------- */
 
+  // The signed-in user's settings, or the defaults before data has loaded.
   settings() {
     return (this.data && this.data.settings) || DEFAULT_SETTINGS;
   }
 
+  // All tasks (empty before data has loaded).
   tasks() {
     return this.data ? this.data.tasks : [];
   }
 
+  // One task by id, or undefined.
   findTask(taskId) {
     return this.tasks().find((task) => task.id === taskId);
   }
@@ -86,6 +95,7 @@ export class App {
     return counts;
   }
 
+  // Unfinished tasks in the order the user picked on the Tasks screen (due date or priority).
   openTasksSorted() {
     return sortTasks(
       this.tasks().filter((task) => !task.completed),
@@ -93,6 +103,7 @@ export class App {
     );
   }
 
+  // Finished tasks, most recently completed first.
   completedTasks() {
     return this.tasks()
       .filter((task) => task.completed)
@@ -104,6 +115,7 @@ export class App {
     return this.data ? balanceOf(this.data) : 0;
   }
 
+  // True for accounts with the unlimited grant (the demo account).
   hasUnlimitedBalance() {
     return Boolean(this.data && hasUnlimitedBalance(this.data));
   }
@@ -112,6 +124,8 @@ export class App {
 
   /** Screen-reader announcement. */
   announce(message) {
+    // Clear, then set after a short delay: screen readers only announce a change,
+    // so repeating the same message would otherwise be silent.
     this.announcer.textContent = '';
     setTimeout(() => (this.announcer.textContent = message), 60);
   }
@@ -120,6 +134,7 @@ export class App {
   toast(message, kind = 'info', iconName = '') {
     const toast = { id: makeId(), message, kind, iconName };
     this.toasts.push(toast);
+    // At most 3 on screen; the oldest goes first. Each one removes itself after 4 seconds.
     if (this.toasts.length > 3) this.toasts.shift();
     this.renderToasts();
     setTimeout(() => {
@@ -128,6 +143,7 @@ export class App {
     }, 4000);
   }
 
+  // Ids of the achievements unlocked so far.
   achievementIds() {
     return this.data ? unlockedAchievementIds(this.data) : new Set();
   }
@@ -150,6 +166,7 @@ export class App {
 
   /** Ask for confirmation. dialog = { title, body, confirmLabel, cancelLabel?, danger?, onConfirm }. */
   askConfirm(dialog) {
+    // Remember what had focus so it can be focused again when the dialog closes (keyboard users).
     dialog.returnFocusId = document.activeElement?.dataset?.focusId || null;
     this.ui.confirmDialog = dialog;
     this.ui.focusAfterRender = 'confirmCancel:';

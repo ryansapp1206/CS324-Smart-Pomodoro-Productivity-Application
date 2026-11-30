@@ -8,8 +8,10 @@
 import { t } from '../core/theme-engine.js';
 import { DURATION_LIMITS } from '../data/model.js';
 
+// Copy keys for each duration's label, used in error messages.
 export const DURATION_LABEL_KEYS = { focus: 'set.focusMin', shortBreak: 'set.shortMin', longBreak: 'set.longMin' };
 
+// Editable copy of the settings, with the durations as strings for the text inputs.
 export function createSettingsDraft(settings) {
   const draft = structuredClone(settings);
   for (const key of Object.keys(DURATION_LIMITS)) draft.durations[key] = String(settings.durations[key]);
@@ -23,6 +25,7 @@ export function settingsErrors(draft) {
   for (const [key, [min, max]] of Object.entries(DURATION_LIMITS)) {
     const raw = String(draft.durations[key] ?? '').trim();
     const value = Number(raw);
+    // Number('') is 0, so empty input is checked separately.
     if (raw === '' || !Number.isInteger(value) || value < min || value > max) {
       errors[key] = t('set.err.range', { label: t(DURATION_LABEL_KEYS[key]), min, max });
     }

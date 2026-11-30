@@ -12,6 +12,8 @@ import { balanceOf } from '../shop/progress.js';
 import { makeId, nowIso } from '../core/utils.js';
 import { DataError } from './errors.js';
 
+// Shared limits. The task form, register form and settings screen validate against
+// these on the client; the backend checks them again before saving (client + server validation).
 export const PRIORITIES = ['Low', 'Medium', 'High'];
 export const TITLE_MAX = 100;
 export const DESCRIPTION_MAX = 1000;
@@ -26,6 +28,7 @@ export const DURATION_LIMITS = {
   longBreak: [1, 90],
 };
 
+// New accounts start on the default ecosystem's theme, sound pack and profile picture.
 const DEFAULT_CONTENT = getEcosystem(DEFAULT_MODE).defaults;
 
 export const DEFAULT_SETTINGS = {
@@ -48,18 +51,25 @@ export const DEFAULT_SETTINGS = {
   achievementsCollapsed: false, // true folds the achievements list on Stats
 };
 
+// Deliberately loose: "something@something.something" with no spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// True if `email` looks like an address (see EMAIL_PATTERN).
 export function isValidEmail(email) {
   return EMAIL_PATTERN.test(String(email || '').trim());
 }
 
+/**
+ * Check registration input; throws a DataError for the first problem found.
+ * The display name is optional, so only its length is checked.
+ */
 export function validateSignUp(email, password, displayName) {
   if (!isValidEmail(email)) throw new DataError('invalid-email', 'auth.err.email');
   if (String(password || '').length < PASSWORD_MIN) throw new DataError('weak-password', 'auth.err.pwShort');
   if (String(displayName || '').trim().length > DISPLAY_NAME_MAX) throw new DataError('invalid-name', 'auth.err.nameLong');
 }
 
+// Throws if a new display name is longer than DISPLAY_NAME_MAX.
 export function validateDisplayName(displayName) {
   if (String(displayName || '').trim().length > DISPLAY_NAME_MAX) throw new DataError('invalid-name', 'auth.err.nameLong');
 }
@@ -76,6 +86,7 @@ export function normalizeSettings(settings = {}) {
   return merged;
 }
 
+// Throws unless every timer length is a whole number inside DURATION_LIMITS.
 export function validateSettings(settings) {
   for (const [mode, [min, max]] of Object.entries(DURATION_LIMITS)) {
     const value = settings.durations[mode];
@@ -97,11 +108,13 @@ export function prepareTask(input, existing) {
     priority: PRIORITIES.includes(input.priority) ? input.priority : null,
     dueDate: /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate || '') ? input.dueDate : null,
     completed,
+    // Keep the original completion time when re-saving a completed task; clear it when un-completing.
     completedAt: completed ? input.completedAt || (existing && existing.completedAt) || nowIso() : null,
     createdAt: (existing && existing.createdAt) || input.createdAt || nowIso(),
   };
 }
 
+// A focus session ready to save. Duration is rounded and at least 1 minute.
 export function prepareSession(input) {
   return {
     id: input.id || `s_${makeId()}`,
@@ -117,6 +130,7 @@ export function preparePurchase(itemId, price, account) {
   const item = findShopItem(kind, id);
   if (!item) throw new DataError('invalid-item', 'err.itemNotFound');
   if (ownsItem(account.purchases, kind, id)) throw new DataError('already-owned', 'err.alreadyOwned');
+  // The price the client saw must match the catalog, so a stale or edited price can't be used.
   if (price !== item.price) throw new DataError('invalid-item', 'err.itemNotFound');
   if (balanceOf(account) < item.price) throw new DataError('not-enough-balance', 'err.notEnoughBalance');
   return { itemId, price: item.price, purchasedAt: nowIso() };
@@ -125,10 +139,12 @@ export function preparePurchase(itemId, price, account) {
 /** Only sessions that started in the last `days` days (all of them when days is missing). */
 export function filterSessionsByDays(sessions, days) {
   if (!days) return sessions;
+  // ISO 8601 UTC strings sort the same as the times they represent, so string comparison is enough.
   const cutoff = new Date(Date.now() - days * 86400000).toISOString();
   return sessions.filter((session) => session.startedAt >= cutoff);
 }
 
+// Sessions oldest first, as a new array.
 export function sortByStart(sessions) {
   return [...sessions].sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }

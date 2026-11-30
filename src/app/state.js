@@ -35,5 +35,6 @@ export function createUiState() {
 
 /** The task form's fields as one string, used to detect unsaved edits. */
 export function taskFormSnapshot(form) {
+  // Compared with the snapshot taken when the form opened (form.originalSnapshot).
   return JSON.stringify([form.title, form.description, form.priority, form.dueDate]);
 }

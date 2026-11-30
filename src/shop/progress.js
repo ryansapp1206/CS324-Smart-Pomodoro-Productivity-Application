@@ -68,6 +68,7 @@ export function calculateStreaks(sessions, today = new Date()) {
 
   let current = 0;
   const day = startOfDay(today);
+  // Not focusing yet today doesn't break the streak: count back from yesterday instead.
   if (!focusDays.has(toDayKey(day))) day.setDate(day.getDate() - 1);
   while (focusDays.has(toDayKey(day))) {
     current++;
@@ -77,6 +78,8 @@ export function calculateStreaks(sessions, today = new Date()) {
   let best = 0;
   let run = 0;
   let previousDay = null;
+  // Day keys ('YYYY-MM-DD') sort in date order. Walk them and count runs of
+  // consecutive days; Math.round absorbs the 23/25-hour days around DST changes.
   for (const dayKey of [...focusDays].sort()) {
     const date = fromDayKey(dayKey);
     const isNextDay = previousDay && Math.round((date - previousDay) / ONE_DAY_MS) === 1;
@@ -112,6 +115,7 @@ export function calculateProgress({ tasks, sessions }, today = new Date()) {
   };
 }
 
+// Ids of the achievements whose goal has been reached.
 export function unlockedAchievementIds(data, today = new Date()) {
   const progress = calculateProgress(data, today);
   return new Set(ACHIEVEMENTS.filter((a) => progress[a.track] >= a.goal).map((a) => a.id));
@@ -124,6 +128,7 @@ export function unlockedAchievementIds(data, today = new Date()) {
 export const UNLIMITED_GRANT = 'grant:unlimited';
 export const UNLIMITED_BALANCE = 9999;
 
+// True if the account owns the unlimited-balance grant.
 export function hasUnlimitedBalance(data) {
   return (data.purchases || []).some((purchase) => purchase.itemId === UNLIMITED_GRANT);
 }

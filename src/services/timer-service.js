@@ -17,6 +17,7 @@ import { queueSession } from './session-queue.js';
 
 scheduler.define('session-end', () => checkSessionEnd());
 
+// The stored timer, or a fresh idle one.
 async function loadTimer() {
   return (await storage.get(STORAGE_KEYS.timer)) || rules.createIdleTimer();
 }
@@ -34,6 +35,7 @@ function scheduleSessionEnd(timer) {
   else scheduler.cancel('session-end');
 }
 
+// Each command maps (timer, settings, arg) → new timer, using the pure rules in src/timer/rules.js.
 const COMMANDS = {
   start: (timer, settings) => (timer.status === 'idle' ? rules.start(timer, settings) : timer),
   pause: (timer) => rules.pause(timer),
@@ -51,6 +53,9 @@ const COMMANDS = {
 /* Commands and session ends run one at a time, so two can never overwrite each other. */
 let queue = Promise.resolve();
 function serialized(job) {
+  // Run the job after the previous one, whether it succeeded or failed. The
+  // chain itself swallows errors so one failure doesn't block later jobs, but
+  // the caller still gets this job's own error.
   const result = queue.then(job, job);
   queue = result.catch(() => {});
   return result;
@@ -83,6 +88,7 @@ async function finishSession(timer, settings) {
   await saveTimer(result.timer, settings);
 
   const alert = {
+    // Same id for the same session end, so every tab treats it as one alert.
     id: `${result.finishedMode}-${timer.endsAt}`,
     finishedMode: result.finishedMode,
     nextMode: result.nextMode,

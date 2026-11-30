@@ -32,11 +32,14 @@ export async function saveChange(app, options) {
     return { ok: true, value };
   } catch (error) {
     if (revert) revert();
+    // The session ended (signed out in another tab): go to the login screen
+    // instead of offering a Retry that can't succeed.
     if (error.code === 'signed-out') {
       await logout(app, { notice: error.message });
       return { ok: false, error };
     }
     app.syncState = error.code === 'network' ? 'offline' : 'failed';
+    // Retry runs the exact same change again.
     if (!quiet) app.failedSave = { message: error.message, retry: () => saveChange(app, options) };
     app.render();
     return { ok: false, error };

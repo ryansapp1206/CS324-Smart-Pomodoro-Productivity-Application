@@ -21,6 +21,7 @@ export function deepCopy(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+// Promise that resolves after `ms` milliseconds (used to fake network delay and in tests).
 export function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -40,8 +41,11 @@ export function setByPath(object, path, value) {
 
 /* ----------------------------- Dates ----------------------------- */
 
+// 24 * 60 * 60 * 1000. Day math below works on local midnights, so DST days can be an
+// hour off; daysUntil() rounds to absorb that.
 export const ONE_DAY_MS = 86400000;
 
+// Copy of `date` set to local midnight; the input is not changed.
 export function startOfDay(date = new Date()) {
   const copy = new Date(date);
   copy.setHours(0, 0, 0, 0);
@@ -63,6 +67,11 @@ export function toDayKey(date) {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+/**
+ * Inverse of toDayKey(): 'YYYY-MM-DD' → Date at local midnight.
+ * Built from parts on purpose: new Date('YYYY-MM-DD') would parse as UTC midnight
+ * and land on the previous day in US time zones.
+ */
 export function fromDayKey(dayKey) {
   const [year, month, day] = dayKey.split('-').map(Number);
   return new Date(year, month - 1, day);
@@ -73,6 +82,7 @@ export function daysUntil(dayKey) {
   return Math.round((fromDayKey(dayKey) - startOfDay()) / ONE_DAY_MS);
 }
 
+// Locale-formatted date ("Nov 30" by default); pass Intl options to change the format.
 export function formatDate(date, options = { month: 'short', day: 'numeric' }) {
   return new Date(date).toLocaleDateString('en-US', options);
 }

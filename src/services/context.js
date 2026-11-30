@@ -37,6 +37,7 @@ export async function loadSettings() {
   return settings;
 }
 
+// True if someone is signed in on this device. Reminders check this before notifying.
 export async function isSignedIn() {
   return Boolean(await getCurrentUser());
 }

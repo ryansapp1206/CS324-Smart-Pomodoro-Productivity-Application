@@ -10,7 +10,9 @@ import * as data from '../data/index.js';
 import { DISPLAY_NAME_MAX } from '../data/model.js';
 import { actionButton, avatarHtml, errorMessage } from '../ui/components.js';
 
+// Profile screen: picture, name, email (read-only), member-since date, display name form and log out.
 export function profileScreen(app) {
+  // Create the form state on first draw (e.g. after a reload straight onto this screen).
   if (!app.ui.profileForm) app.ui.profileForm = { displayName: app.user.displayName, error: null, isBusy: false };
   const form = app.ui.profileForm;
   const id = 'profile-name';
@@ -54,6 +56,7 @@ export function profileScreen(app) {
     </section>`;
 }
 
+// Submit handler for the display name form (validated here, then again by the backend).
 export const forms = {
   async profile(app) {
     const form = app.ui.profileForm;
@@ -79,7 +82,9 @@ export const forms = {
   },
 };
 
+// Button handlers for the profile screen.
 export const actions = {
+  // Return to the tab you came from.
   goBack(app) {
     app.navigate(app.ui.previousTab || 'timer');
   },

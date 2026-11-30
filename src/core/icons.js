@@ -61,6 +61,12 @@ export const ICON_PATHS = {
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 };
 
+/**
+ * Inline SVG markup for an icon from ICON_PATHS (empty svg for an unknown name).
+ * aria-hidden: icons are decorative, so the button or label next to them carries the text.
+ * @param {string} name       key of ICON_PATHS
+ * @param {string} className  'i' (fixed 18px) or 'i-glyph' (text-sized)
+ */
 export function icon(name, className = 'i') {
   return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
 }
@@ -73,6 +79,7 @@ export const TOMATO_LOGO = `
     <path d="M12 14V10.6M12 14l2.4 1.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/>
   </svg>`;
 
+// Loading spinner markup; `large` uses the bigger full-screen size.
 export function spinnerHtml(large = false) {
   return `<span class="spinner${large ? ' lg' : ''}" aria-hidden="true"></span>`;
 }

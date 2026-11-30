@@ -22,6 +22,7 @@ export function sessionEndMessage({ finishedMode, nextMode, nextMinutes, autoSta
     primaryLabel = t('alert.startFocus');
   }
 
+  // When the next session already started, there's nothing for the button to start.
   if (autoStarted) {
     body += ' ' + t('alert.autoStarted');
     primaryLabel = null;

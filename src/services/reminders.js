@@ -14,6 +14,7 @@ import { isSignedIn, loadSettings } from './context.js';
 import { showNotification } from './notify.js';
 import { scheduler } from '../core/scheduler.js';
 
+// The deadline check runs once an hour.
 const HOUR_MS = 60 * 60000;
 let dailyScheduled = false;
 
@@ -28,6 +29,10 @@ export function scheduleDeadlineChecks() {
   scheduler.every('deadlines', HOUR_MS);
 }
 
+/**
+ * Notify about open tasks due today or tomorrow. Each task is notified at most
+ * once a day (tracked in STORAGE_KEYS.notifiedOn, separate from the banner's log).
+ */
 export async function checkDeadlines() {
   if (!(await isSignedIn())) return;
   const settings = await loadSettings();
@@ -80,6 +85,7 @@ export function dailyReminderScheduled() {
   return dailyScheduled;
 }
 
+// Show the daily reminder if someone is still signed in.
 async function showDailyReminder() {
   if (await isSignedIn()) showNotification('daily', t('notif.dailyTitle'), t('notif.dailyBody'));
 }

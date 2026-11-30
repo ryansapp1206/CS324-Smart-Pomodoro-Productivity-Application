@@ -65,6 +65,7 @@ export default {
 
   // He dances in the card when a focus session completes (a still frame when Reduce motion is on).
   decorations: {
+    // Both images are drawn; theme.css shows the still one when Reduce motion is on.
     celebration: () => `
       <img class="sahur-dance" src="${new URL('./dance.webp', import.meta.url).href}" alt="">
       <img class="sahur-dance-still" src="${new URL('./dance-still.webp', import.meta.url).href}" alt="">`,

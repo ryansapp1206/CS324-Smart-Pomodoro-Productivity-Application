@@ -9,6 +9,8 @@
 
 import { activeEcosystem } from '../core/theme-engine.js';
 
+// One shared AudioContext, created on the first click (browsers block creating
+// a running one before the user interacts with the page).
 let audioContext = null;
 
 /** Browsers only allow sound after a click, so call this from a click handler. */
@@ -26,6 +28,7 @@ export function playNotes(notes) {
   unlockAudio();
   if (!audioContext) return;
   try {
+    // Schedule slightly in the future so the first note isn't cut off.
     const now = audioContext.currentTime + 0.02;
     for (const note of notes) {
       const oscillator = audioContext.createOscillator();
@@ -38,6 +41,7 @@ export function playNotes(notes) {
       if (note.slideTo) oscillator.frequency.exponentialRampToValueAtTime(note.slideTo, start + duration);
 
       // Quick fade in and out so notes don't click.
+      // Exponential ramps can't start or end at 0, so 0.0001 stands in for silence.
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(note.volume || 0.18, start + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
@@ -102,6 +106,7 @@ function playFile(url, priority = 1) {
   });
 }
 
+// Play a synthesized pack's notes for `event`, using NOTES_FALLBACK when the pack doesn't define it.
 function playNotesFor(pack, event) {
   const handled = pack.events || ['sessionEnd', 'breakEnd'];
   const use = handled.includes(event) ? event : NOTES_FALLBACK[event];
@@ -116,6 +121,7 @@ function playNotesFor(pack, event) {
 export function playPackEvent(packId, event) {
   const pack = findSoundPack(packId);
   const priority = SOUND_EVENTS[event] || 1;
+  // Recorded packs fall back to their `default` clip for events without their own file.
   const file = pack.files && (pack.files[event] || pack.files.default);
   if (current && !current.audio.ended) {
     if (current.priority > priority) return; // something more important is playing

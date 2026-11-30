@@ -6,6 +6,11 @@
 import { t } from '../core/theme-engine.js';
 import { actionButton } from './components.js';
 
+/**
+ * Markup for the open confirm dialog.
+ * role="alertdialog" + aria-modal tell screen readers it needs an answer;
+ * the "trap" class keeps Tab inside it (see trapFocusInDialog in events.js).
+ */
 export function confirmDialog(app) {
   const dialog = app.ui.confirmDialog;
   const confirmClass = dialog.danger ? 'btn btn-danger' : 'btn btn-primary';
@@ -23,8 +28,10 @@ export function confirmDialog(app) {
     </div>`;
 }
 
+// Button handlers, picked up by src/screens/index.js.
 export const actions = {
   confirmAccept(app) {
+    // Close first, then run onConfirm, so onConfirm can open another dialog if it needs to.
     const dialog = app.ui.confirmDialog;
     app.ui.confirmDialog = null;
     dialog.onConfirm();

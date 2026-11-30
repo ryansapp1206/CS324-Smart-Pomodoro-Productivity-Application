@@ -27,6 +27,7 @@ export async function shareSettings(settings) {
   await storage.set(STORAGE_KEYS.settings, settings);
 }
 
+// Save the loaded account data on this device so it can still be shown if a later load fails.
 export async function writeCache(app) {
   if (app.user && app.data) await storage.set(STORAGE_KEYS.cache(app.user.id), app.data);
 }
@@ -103,12 +104,14 @@ export async function loadAccount(app, { showToast = false, quiet = false } = {}
   }
 
   try {
+    // The four loads run in parallel; if any one fails, the catch below uses the cache.
     const [tasks, sessions, settings, purchases] = await Promise.all([
       data.getTasks(),
       data.getSessions(),
       data.getSettings(),
       data.getPurchases(),
     ]);
+    // Finished sessions that haven't been saved yet still count in the stats.
     const pending = (await storage.get(STORAGE_KEYS.pendingSessions)) || [];
     app.data = { tasks, sessions: mergeSessions(sessions, pending), settings, purchases };
     if (quiet) app.user = (await data.getCurrentUser()) || app.user; // the name may have changed on another device
