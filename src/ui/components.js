@@ -20,6 +20,7 @@ import { t, activeEcosystem } from '../core/theme-engine.js';
  */
 export function actionButton(action, label, options = {}) {
   const arg = options.arg ?? '';
+  // Default focus id = "action:arg", which is unique enough to find the same button after a redraw.
   const focusId = options.focusId || `${action}:${arg}`;
   const attributes = [
     `type="button"`,
@@ -43,11 +44,21 @@ export function disabledButton(label, iconName = '') {
   return `<button type="button" class="btn btn-sm" disabled>${iconName ? icon(iconName) : ''}<span>${label}</span></button>`;
 }
 
+/**
+ * Inline field error, or '' when there's no message.
+ * The id `<id>-err` is what the field's aria-describedby points to.
+ */
 export function errorMessage(id, message) {
   if (!message) return '';
   return `<div class="err" id="${id}-err">${icon('alert')}<span>${message}</span></div>`;
 }
 
+/**
+ * A full-width message bar.
+ * @param {string} kind      'info' | 'warn' | 'danger' | 'success' (sets the color)
+ * @param {string} content   already-safe HTML
+ * @param {object} options   role ('status' or 'alert' for errors), extraClass, trailing (e.g. a Retry or close button)
+ */
 export function banner(kind, iconName, content, { role = 'status', extraClass = '', trailing = '' } = {}) {
   return `
     <div class="banner banner-${kind} ${extraClass}" role="${role}">
@@ -57,12 +68,14 @@ export function banner(kind, iconName, content, { role = 'status', extraClass = 
     </div>`;
 }
 
+// The ✕ button that dismisses banner `which`.
 export function closeBannerButton(which) {
   return actionButton('dismissBanner', '', { arg: which, className: 'icon-btn', icon: 'x', ariaLabel: t('common.close') });
 }
 
 /** A toggle switch row bound to a UI state path (e.g. 'settingsDraft.autoStart'). */
 export function switchRow(app, path, labelKey, descriptionKey) {
+  // Element id from the state path, so the <label for> and aria-describedby match up.
   const id = `app-${path.replace(/\./g, '-')}`;
   const checked = getByPath(app.ui, path) ? 'checked' : '';
   const description = descriptionKey ? `<div class="sub" id="${id}-d">${t(descriptionKey)}</div>` : '';
@@ -83,12 +96,14 @@ export function segmentButton(action, value, label, isSelected, extraClass = '')
       aria-pressed="${isSelected}">${label}</button>`;
 }
 
+// A row of color dots previewing a theme.
 export function swatchHtml(colors, className = 'swatch') {
   return `<span class="${className}" aria-hidden="true">${colors.map((color) => `<i style="background:${color}"></i>`).join('')}</span>`;
 }
 
 /* ------------------------------ Avatars ------------------------------ */
 
+// Up to two initials from a name: "Alex Morgan" → "AM".
 export function initialsOf(name) {
   return (name || '?')
     .split(/\s+/)
@@ -117,11 +132,13 @@ export function priorityKey(priority) {
   return priority ? priority.toLowerCase() : 'none';
 }
 
+// Colored label for a task's priority.
 export function priorityPill(priority) {
   const key = priorityKey(priority);
   return `<span class="pill pri-${key}">${t('pri.pill', { p: t('pri.' + key) })}</span>`;
 }
 
+// Due date label with an icon: overdue (with the date), today, tomorrow, or the weekday and date.
 export function dueDateLabel(dayKey) {
   const days = daysUntil(dayKey);
   if (days < 0) return `<span class="due overdue">${icon('alert')}${t('due.overdue', { date: formatDate(fromDayKey(dayKey)) })}</span>`;
@@ -131,11 +148,13 @@ export function dueDateLabel(dayKey) {
   return `<span class="due">${icon('calendar')}${t('due.on', { date })}</span>`;
 }
 
+// Helper text under the task form's date field.
 export function dueDateHint(dayKey) {
   if (!dayKey) return t('form.dueNone');
   return t('form.dueOn', { date: formatDate(fromDayKey(dayKey), { weekday: 'short', month: 'short', day: 'numeric' }) });
 }
 
+// Singular or plural session count text, read by screen readers.
 function sessionCountText(count) {
   return count === 1 ? t('tasks.sessionOne') : t('tasks.sessions', { n: count });
 }
@@ -158,6 +177,7 @@ export function taskMeta(task, sessionCount, isCurrent) {
 
 /* ------------------------------- Sync ------------------------------- */
 
+// Icon for each sync state shown in the header.
 export const SYNC_ICONS = { synced: 'cloudCheck', syncing: 'refresh', offline: 'cloudOff', failed: 'alert' };
 
 /** With paired devices: the last time one of them synced. Otherwise: the last time the data loaded. */

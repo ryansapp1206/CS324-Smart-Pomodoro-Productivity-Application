@@ -22,6 +22,7 @@ function authField(app, labelKey, name, type, options = {}) {
   const id = `app-${name}`;
   const error = app.ui.errors[name];
   const value = app.ui.authForm[name] ?? '';
+  // Screen readers read the error and the hint along with the field's label.
   const describedBy = [error ? `${id}-err` : '', options.hint ? `${id}-hint` : ''].filter(Boolean).join(' ');
 
   const input = `
@@ -55,6 +56,7 @@ function authField(app, labelKey, name, type, options = {}) {
     </div>`;
 }
 
+// Full-width submit button; shows a spinner and is disabled while the request runs (prevents double submits).
 function submitButton(app, labelKey, busyLabelKey) {
   const label = app.ui.isBusy ? `${spinnerHtml()}<span>${t(busyLabelKey)}</span>` : t(labelKey);
   return `
@@ -62,17 +64,21 @@ function submitButton(app, labelKey, busyLabelKey) {
       data-focus-id="submit-${app.ui.screen}" ${app.ui.isBusy ? 'disabled' : ''}>${label}</button>`;
 }
 
+// Error that isn't tied to one field (e.g. wrong email or password), announced as an alert.
 function formErrorBanner(app) {
   const error = app.ui.errors.form;
   return error ? banner('danger', 'alert', error, { role: 'alert' }) : '';
 }
 
+// The eye button switches every password field on the screen between hidden and visible.
 const passwordType = (app) => (app.ui.showPassword ? 'text' : 'password');
 
+// "Back to log in" link under the password reset forms.
 function backToLoginLink() {
   return `<p class="auth-alt">${actionButton('goToAuthScreen', t('auth.back'), { arg: 'login', className: 'btn-link' })}</p>`;
 }
 
+// Live hint under the new-password field: how many more characters are needed, or that it's long enough.
 function passwordHint(length) {
   if (!length) return t('auth.pwHint');
   return length >= PASSWORD_MIN ? t('auth.pwHintOk') : t('auth.pwHintCount', { n: length });
@@ -80,6 +86,7 @@ function passwordHint(length) {
 
 /* ------------------------------ Screens ------------------------------ */
 
+// Log in form (req 1.2), with the demo account hint on the local backend.
 function loginScreen(app) {
   const notice = app.ui.notice ? banner('success', 'check', app.ui.notice) : '';
   // The local backend adds the demo account (src/data/demo-data.js) on every device.
@@ -110,6 +117,10 @@ function loginScreen(app) {
     </form>`;
 }
 
+/**
+ * Register form (req 1.1). If the email is already registered, a
+ * "Log in instead" link appears under the email error.
+ */
 function registerScreen(app) {
   const loginInsteadLink = app.ui.errors.emailTaken
     ? `<div>${actionButton('goToAuthScreen', t('auth.loginInstead'), { arg: 'login', className: 'btn-link' })}</div>`
@@ -135,6 +146,7 @@ function registerScreen(app) {
     </form>`;
 }
 
+// Step 1 of password reset (req 1.5): enter the account's email.
 function forgotPasswordScreen(app) {
   return `
     <form data-form="forgot" novalidate>
@@ -147,6 +159,7 @@ function forgotPasswordScreen(app) {
     </form>`;
 }
 
+// Step 2 of password reset: choose and confirm a new password.
 function resetPasswordScreen(app) {
   return `
     <form data-form="reset" novalidate>
@@ -171,6 +184,7 @@ const AUTH_SCREENS = {
   reset: resetPasswordScreen,
 };
 
+// The signed-out page: app branding above whichever auth form app.ui.screen names.
 export function renderAuthScreens(app) {
   const screen = AUTH_SCREENS[app.ui.screen] || loginScreen;
   return `
@@ -203,6 +217,7 @@ async function withBusy(app, call, onError) {
 }
 
 export const forms = {
+  // Log in, then load the account. On failure, clear the password and focus it.
   async login(app) {
     const form = app.ui.authForm;
     app.ui.errors = {};
@@ -224,6 +239,7 @@ export const forms = {
     if (user) await signIn(app, user);
   },
 
+  // Create the account and sign in to it.
   async register(app) {
     const form = app.ui.authForm;
     const errors = {};
@@ -277,6 +293,7 @@ export const forms = {
     app.render();
   },
 
+  // Save the new password and return to log in with the email filled in.
   async reset(app) {
     const form = app.ui.authForm;
     const errors = {};
@@ -308,7 +325,9 @@ export const forms = {
 
 /* ------------------------------ Actions ------------------------------ */
 
+// Button handlers for the auth screens.
 export const actions = {
+  // Fill in the demo account's email and password, then focus "Log in".
   fillDemoAccount(app) {
     app.ui.authForm.email = DEMO_USER.email;
     app.ui.authForm.password = DEMO_USER.password;
@@ -316,6 +335,7 @@ export const actions = {
     app.ui.focusAfterRender = 'submit-login';
     app.render();
   },
+  // Switch between log in / register / forgot, clearing errors and hiding passwords again.
   goToAuthScreen(app, screen) {
     Object.assign(app.ui, { screen, errors: {}, notice: null, showPassword: false });
     app.ui.focusAfterRender = screen === 'register' ? 'authForm.name' : 'authForm.email';
@@ -327,6 +347,7 @@ export const actions = {
   },
 };
 
+// Updates the password hint as you type without redrawing the whole form.
 export const liveUpdates = {
   passwordHint(app, value) {
     const hint = app.screenHost.querySelector('[data-password-hint]');

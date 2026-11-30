@@ -25,8 +25,10 @@ const SHOP_CATEGORIES = [
   { id: 'avatar', labelKey: 'shop.avatars', descriptionKey: 'shop.avatarsSub' },
 ];
 
+// Falls back to the first category if the saved one is unknown.
 const categoryFor = (kind) => SHOP_CATEGORIES.find((category) => category.id === kind) || SHOP_CATEGORIES[0];
 
+// The Shop tab: balance, category switch and the items of the chosen kind.
 export function shopScreen(app) {
   const category = categoryFor(app.ui.shopCategory);
   const balance = app.balance();
@@ -48,6 +50,7 @@ export function shopScreen(app) {
     <ul class="shop-list">${items}</ul>`;
 }
 
+// Small preview on the left of a row: theme colors, the sound pack's icon, or the profile picture.
 function shopItemThumbnail(app, item) {
   if (item.kind === 'theme') return swatchHtml(item.swatch, 'swatch sw-mini');
   if (item.kind === 'sound') return `<span class="shop-thumb" aria-hidden="true">${icon(item.icon)}</span>`;
@@ -67,6 +70,7 @@ function shopItemButton(app, item, balance, equipped) {
   return disabledButton(t('currency.need', { n: item.price - balance }));
 }
 
+// One shop row: thumbnail, name, description, price, and the preview/buy/equip buttons.
 function shopItemRow(app, item, balance, equipped) {
   const previewButton =
     item.kind === 'sound'
@@ -87,16 +91,20 @@ function shopItemRow(app, item, balance, equipped) {
     </li>`;
 }
 
+// Button handlers for the Shop.
 export const actions = {
+  // Go to the Shop, optionally on a category (e.g. from Profile → "Change picture").
   openShop(app, category) {
     if (SHOP_CATEGORIES.some((c) => c.id === category)) app.ui.shopCategory = category;
     app.navigate('shop');
   },
+  // Switch between themes, sounds and profile pictures.
   setShopCategory(app, category) {
     app.ui.shopCategory = category;
     app.ui.focusAfterRender = 'setShopCategory:' + category;
     app.render();
   },
+  // Play a sound pack's preview (ignores the Sound setting, since the user asked for it).
   previewSound(app, packId) {
     previewSoundPack(packId);
   },
@@ -106,6 +114,8 @@ export const actions = {
     const [kind, id] = arg.split(':');
     const item = findShopItem(kind, id);
     const balance = app.balance();
+    // Same checks as the button state, repeated in case the screen was out of date.
+    // The backend checks again in preparePurchase().
     if (!item || balance < item.price || ownsItem(app.data.purchases, kind, id)) return;
 
     app.askConfirm({
@@ -117,6 +127,7 @@ export const actions = {
       onConfirm: async () => {
         app.ui.focusAfterRender = item.comingSoon ? 'setShopCategory:' + kind : 'equipItem:' + arg;
         const result = await saveChange(app, {
+          // Not shown until the backend confirms, so a failed purchase never looks bought.
           remote: async () => app.data.purchases.push(await data.purchase(arg, item.price)),
         });
         if (!result.ok) return;
@@ -142,6 +153,7 @@ export const actions = {
     app.ui.focusAfterRender = 'setShopCategory:' + kind;
 
     const result = await saveChange(app, {
+      // Equipping applies right away (theme switches instantly) and is undone if the save fails.
       apply: () => {
         app.data.settings = settings;
         if (kind === 'theme') applyTheme(id);
@@ -156,6 +168,7 @@ export const actions = {
       },
     });
     if (!result.ok) return;
+    // Keep an open Settings draft in step, so it doesn't later save the old item back.
     if (app.ui.settingsDraft) app.ui.settingsDraft = createSettingsDraft(app.settings());
     if (kind === 'sound') previewSoundPack(id);
     else playSound('smallWin');

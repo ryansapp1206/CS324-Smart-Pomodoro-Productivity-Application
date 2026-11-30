@@ -23,6 +23,10 @@ import { unsavedSettingsBar } from './settings.js';
 
 /* ------------------------------ Header ------------------------------ */
 
+/**
+ * Top bar: logo, sync status button and account button.
+ * `minimal` hides the sync button (used on the loading screen).
+ */
 function appHeader(app, { minimal = false } = {}) {
   const state = app.syncState;
   const syncButton = `
@@ -79,6 +83,7 @@ function openPopover(app) {
 
 /* ------------------------------ Banners ------------------------------ */
 
+// The "tasks due soon" banner: compact on the Timer tab, a full list on other tabs.
 function deadlineBanner(app) {
   const deadline = app.ui.deadlineBanner;
   if (!deadline) return '';
@@ -115,6 +120,8 @@ function statusBanners(app) {
     });
   }
 
+  // pendingVisibleAt delays this banner a few seconds, so a session that saves
+  // right away doesn't flash it (see timer-client.js).
   if (app.pendingCount && Date.now() >= app.pendingVisibleAt) {
     const text = app.pendingCount === 1 ? t('pending.one') : t('pending.many', { n: app.pendingCount });
     const retry = actionButton('retryPending', t('sync.retry'), { className: 'btn btn-sm', icon: 'refresh' });
@@ -132,6 +139,7 @@ function statusBanners(app) {
 
 /* ------------------------------ Tab bar ------------------------------ */
 
+// Tab order in the bottom bar. Labels come from copy keys 'tab.<id>'.
 const TABS = [
   { id: 'timer', icon: 'timer' },
   { id: 'tasks', icon: 'list' },
@@ -140,6 +148,7 @@ const TABS = [
   { id: 'settings', icon: 'gear' },
 ];
 
+// Bottom tab bar; disabled while loading. aria-current marks the open tab for screen readers.
 function tabBar(app, { disabled = false } = {}) {
   const tabs = TABS.map((tab) => {
     const isCurrent = app.ui.tab === tab.id && app.ui.screen === 'main';
@@ -239,21 +248,26 @@ export const actions = {
     else app.toast(t('sync.sent', { n: result.value.sent }), 'success');
     app.render();
   },
+  // Load the account again (from the error screen or the cached-data banner).
   retryLoad(app) {
     loadAccount(app, { showToast: true });
   },
+  // Repeat the save that failed.
   retrySave(app) {
     if (app.failedSave) app.failedSave.retry();
   },
+  // Try again to save queued sessions; confirms when none are left.
   async retryPending(app) {
     if ((await flushPendingSessions()) === 0) app.toast(t('sync.done'), 'success');
   },
+  // Close a banner: 'deadline' | 'failedSave' | 'cache'.
   dismissBanner(app, which) {
     if (which === 'deadline') app.ui.deadlineBanner = null;
     if (which === 'failedSave') app.failedSave = null;
     if (which === 'cache') app.showingCachedData = false;
     app.render();
   },
+  // Open the Tasks tab on the open tasks (from the deadline banner).
   viewDueTasks(app) {
     app.ui.deadlineBanner = null;
     app.ui.taskFilter = 'open';
@@ -261,6 +275,7 @@ export const actions = {
   },
 
   /* Session-complete card and toasts */
+  // The session alert's main button: start the next session from the Timer tab.
   alertPrimaryAction(app) {
     app.alert = null;
     markAlertSeen();
@@ -268,6 +283,7 @@ export const actions = {
     app.renderToasts();
     sendTimerCommand(app, 'start');
   },
+  // Close the session alert and mark it seen in every tab.
   dismissAlert(app) {
     app.alert = null;
     markAlertSeen();

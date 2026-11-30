@@ -18,6 +18,11 @@ import { openTaskForm } from './task-form.js';
 
 /* ------------------------------ Rows ------------------------------ */
 
+/**
+ * One open task: checkbox, title, description, details and the "more" menu.
+ * The checkbox is a button with role="checkbox" so it works with the app's
+ * click actions and still reads as a checkbox to screen readers.
+ */
 function openTaskRow(app, task, sessionCount) {
   const isCurrent = app.timer.taskId === task.id;
   const menuOpen = app.ui.openMenuTaskId === task.id;
@@ -54,6 +59,7 @@ function openTaskRow(app, task, sessionCount) {
     </li>`;
 }
 
+// One completed task: checked box, completion date, session count and Reopen.
 function completedTaskRow(task, sessionCount) {
   return `
     <li class="task done">
@@ -76,6 +82,7 @@ function completedTaskRow(task, sessionCount) {
 
 /* ------------------------------ Screen ------------------------------ */
 
+// The Tasks tab: Open / Completed switch, add button, sort menu and the list (or an empty state).
 export function tasksScreen(app) {
   const openTasks = app.openTasksSorted();
   const doneTasks = app.completedTasks();
@@ -125,6 +132,7 @@ export function tasksScreen(app) {
 
 /** The sort order is part of the account settings, so it's saved straight away. */
 export function saveTaskSort(app, sortBy) {
+  // Kept so a failed save can put the old sort back.
   const previous = app.settings().taskSort;
   const settings = { ...app.settings(), taskSort: sortBy };
   return saveChange(app, {
@@ -154,30 +162,40 @@ function updateTask(app, original, changes) {
 
 /* ------------------------------ Actions ------------------------------ */
 
+// Button handlers for the Tasks tab.
 export const actions = {
+  // Show open or completed tasks.
   setTaskFilter(app, filter) {
     app.ui.taskFilter = filter;
     app.ui.openMenuTaskId = null;
     app.ui.focusAfterRender = 'setTaskFilter:' + filter;
     app.render();
   },
+  // Open the empty task form; focus returns to the button that opened it.
   newTask(app, arg, element) {
     openTaskForm(app, null, element ? element.dataset.focusId : 'newTask:');
   },
+  // Open the task form filled in with this task.
   editTask(app, taskId) {
     openTaskForm(app, app.findTask(taskId), 'toggleTaskMenu:' + taskId);
   },
+  // Link this task to the timer and go to the Timer tab.
   focusOnTask(app, taskId) {
     app.ui.openMenuTaskId = null;
     sendTimerCommand(app, 'setTask', taskId);
     app.navigate('timer');
   },
+  // Open or close a row's menu, moving focus into it (or back to its button).
   toggleTaskMenu(app, taskId) {
     app.ui.openMenuTaskId = app.ui.openMenuTaskId === taskId ? null : taskId;
     app.ui.focusAfterRender = app.ui.openMenuTaskId ? 'editTask:' + taskId : 'toggleTaskMenu:' + taskId;
     app.render();
   },
 
+  /**
+   * Delete after confirming. The task disappears at once and is put back at the
+   * same position if the delete fails. Unlinks it from the timer if it was linked.
+   */
   deleteTask(app, taskId) {
     const task = app.findTask(taskId);
     app.ui.openMenuTaskId = null;
@@ -201,6 +219,7 @@ export const actions = {
     });
   },
 
+  // Mark a task done (+ reward toast, sound, any new achievements); unlinks it from the timer.
   async completeTask(app, taskId) {
     const task = app.findTask(taskId);
     const achievementsBefore = app.achievementIds();
@@ -220,6 +239,7 @@ export const actions = {
     app.celebrateNewAchievements(achievementsBefore);
   },
 
+  // Move a completed task back to the open list.
   async reopenTask(app, taskId) {
     const task = app.findTask(taskId);
     app.ui.focusAfterRender = 'setTaskFilter:completed';
@@ -228,6 +248,7 @@ export const actions = {
   },
 };
 
+// The sort <select> saves as soon as it changes.
 export const liveUpdates = {
   taskSort(app, value) {
     app.ui.focusAfterRender = 'taskSort';

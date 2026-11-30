@@ -24,10 +24,16 @@ import {
 import { requestNotificationPermission } from '../services/index.js';
 import { actionButton, swatchHtml, switchRow } from '../ui/components.js';
 
+// Same preview colors as the Shop (src/shop/catalog.js).
 const THEME_SWATCH_TOKENS = ['bg', 'surface', 'mode-focus', 'mode-short', 'mode-long'];
 
 /* ------------------------------ Pieces ------------------------------ */
 
+/**
+ * One timer length: label, − / number / + stepper, and its error line.
+ * The error element is always present (hidden when empty) so typing can
+ * update it in place without a redraw (see refreshSettingsFeedback).
+ */
 function durationRow(app, key, errors) {
   const id = `app-duration-${key}`;
   const [min, max] = DURATION_LIMITS[key];
@@ -103,6 +109,7 @@ function brainrotModeRow(draft) {
     </div>`;
 }
 
+// Time picker for the daily reminder, only while that reminder is on.
 function dailyReminderTime(draft) {
   if (!draft.dailyReminder.enabled) return '';
   return `
@@ -213,6 +220,7 @@ export function unsavedSettingsBar(app) {
 /* ------------------------------ Actions ------------------------------ */
 
 export const actions = {
+  // Pick a theme in the draft and preview it.
   chooseTheme(app, themeId) {
     app.ui.settingsDraft.theme = themeId;
     applyTheme(themeId); // live preview; undone on Cancel
@@ -233,11 +241,16 @@ export const actions = {
     const [key, step] = arg.split(':');
     const [min, max] = DURATION_LIMITS[key];
     const current = parseInt(app.ui.settingsDraft.durations[key], 10);
+    // If the field is empty or not a number, step from the saved value; the result is clamped to the allowed range.
     const base = Number.isNaN(current) ? app.settings().durations[key] : current;
     app.ui.settingsDraft.durations[key] = String(Math.min(max, Math.max(min, base + Number(step))));
     app.render();
   },
 
+  /**
+   * Save the draft. Asks for notification permission here because the click
+   * counts as the user gesture browsers require for that prompt.
+   */
   async saveSettings(app) {
     if (Object.keys(settingsErrors(app.ui.settingsDraft)).length) return;
     const previous = app.settings();
@@ -260,6 +273,7 @@ export const actions = {
     app.render();
   },
 
+  // Throw the draft away and undo any preview (theme, accent, mode, motion).
   cancelSettings(app) {
     app.ui.settingsDraft = createSettingsDraft(app.settings());
     applyAppearance(app);
@@ -293,6 +307,7 @@ function refreshSettingsFeedback(app) {
   if (bar) bar.outerHTML = unsavedSettingsBar(app);
 }
 
+// Run while typing or toggling (see data-live in the markup).
 export const liveUpdates = {
   settings: refreshSettingsFeedback,
   /** Preview the other ecosystem with its equipped (or default) theme. */

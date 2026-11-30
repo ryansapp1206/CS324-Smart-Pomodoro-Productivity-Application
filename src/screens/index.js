@@ -23,6 +23,7 @@ import * as confirm from '../ui/confirm-dialog.js';
 
 const MODULES = { auth, shell, timer, taskPicker, tasks, taskForm, stats, shop, settings, profile, devices, confirm };
 
+// Merge one kind of handler (`actions`, `forms` or `liveUpdates`) from every screen into one lookup table.
 function collect(field) {
   const merged = {};
   for (const [moduleName, module] of Object.entries(MODULES)) {

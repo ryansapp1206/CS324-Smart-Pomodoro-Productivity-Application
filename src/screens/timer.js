@@ -13,11 +13,16 @@ import { RING_CIRCUMFERENCE, remainingMs, sendTimerCommand, totalMs } from '../a
 import { playSound, requestNotificationPermission } from '../services/index.js';
 import { actionButton, segmentButton } from '../ui/components.js';
 
+/**
+ * The Timer tab. Drawn once per render; while running, only the clock text and
+ * ring are updated every 250 ms (timer-client.js) instead of redrawing the screen.
+ */
 export function timerScreen(app) {
   const timer = app.timer;
   const mode = timer.mode;
   const remaining = remainingMs(app);
   const total = totalMs(app);
+  // A linked task that has since been completed or deleted is treated as no task.
   const currentTask = timer.taskId && app.tasks().find((task) => task.id === timer.taskId && !task.completed);
   const modeSubtitle = t('mode.sub.' + mode);
 
@@ -95,7 +100,10 @@ function timerControls(app) {
   return `${stop}${pauseOrResume}${reset(false)}`;
 }
 
+// Button handlers. Each sends a command to the timer service and says where focus
+// goes next (e.g. Start → the Pause button that replaces it).
 export const actions = {
+  // Change mode. Asks first if a session is in progress, since switching discards it.
   switchMode(app, mode) {
     const timer = app.timer;
     if (mode === timer.mode && timer.status === 'idle') return;
@@ -111,6 +119,7 @@ export const actions = {
       onConfirm: doSwitch,
     });
   },
+  // Start a session in the current mode and close any leftover session alert.
   startTimer(app) {
     requestNotificationPermission(); // so the session-end alert can show while you're in another tab
     app.alert = null;
@@ -118,10 +127,12 @@ export const actions = {
     app.ui.focusAfterRender = 'pauseTimer:';
     sendTimerCommand(app, 'start');
   },
+  // Pause the running session.
   pauseTimer(app) {
     app.ui.focusAfterRender = 'resumeTimer:';
     sendTimerCommand(app, 'pause');
   },
+  // Continue a paused session.
   resumeTimer(app) {
     app.ui.focusAfterRender = 'pauseTimer:';
     sendTimerCommand(app, 'resume');
@@ -146,6 +157,7 @@ export const actions = {
       app.toast(t('timer.notCounted'));
     }
   },
+  // Open the "pick a task" dialog with focus on the task currently linked.
   openTaskPicker(app, arg, element) {
     app.ui.returnFocusId = element.dataset.focusId;
     app.ui.openModal = 'taskPicker';

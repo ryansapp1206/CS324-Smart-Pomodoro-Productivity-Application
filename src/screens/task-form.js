@@ -13,6 +13,7 @@ import { taskFormSnapshot } from '../app/state.js';
 import { saveChange } from '../app/saving.js';
 import { actionButton, banner, dueDateHint, errorMessage, priorityKey, segmentButton } from '../ui/components.js';
 
+// The form uses lowercase keys (also used for CSS classes); PRIORITY_VALUES maps them to what's saved.
 const PRIORITY_CHOICES = ['none', 'low', 'medium', 'high'];
 const PRIORITY_VALUES = { none: null, low: 'Low', medium: 'Medium', high: 'High' };
 
@@ -21,6 +22,7 @@ export function openTaskForm(app, task, returnFocusId) {
   app.ui.openMenuTaskId = null;
   app.ui.returnFocusId = returnFocusId || null;
 
+  // Today/Tomorrow have their own chips; any other date opens with the date picker showing.
   const dueIsTodayOrTomorrow = task && task.dueDate && [0, 1].includes(daysUntil(task.dueDate));
   const form = {
     id: task ? task.id : null,
@@ -34,6 +36,7 @@ export function openTaskForm(app, task, returnFocusId) {
     isSaving: false,
     saveError: null,
   };
+  // Compared on close to detect unsaved edits (see App.closeModal).
   form.originalSnapshot = taskFormSnapshot(form);
 
   app.ui.taskForm = form;
@@ -42,6 +45,7 @@ export function openTaskForm(app, task, returnFocusId) {
   app.render();
 }
 
+// The create/edit sheet. Labels, required marks and aria-describedby links keep it usable with a screen reader.
 export function taskFormSheet(app) {
   const form = app.ui.taskForm;
   const todayKey = toDayKey(new Date());
@@ -131,6 +135,11 @@ export function taskFormSheet(app) {
 
 /* ------------------------------ Saving ------------------------------ */
 
+/**
+ * Validate and save the form. An edit keeps the task's other fields (e.g.
+ * completedAt) by starting from the existing task. `quiet` because errors show
+ * inside the form, next to the user's input, instead of in the page banner.
+ */
 async function saveTaskForm(app) {
   const form = app.ui.taskForm;
   if (!form.title.trim()) {
@@ -168,16 +177,20 @@ async function saveTaskForm(app) {
   app.toast(t('tasks.savedToast'), 'success');
 }
 
+// Submit handler (also run by Enter in the title field).
 export const forms = {
   task: saveTaskForm,
 };
 
+// Button handlers inside the task form.
 export const actions = {
+  // Pick a priority ('none' | 'low' | 'medium' | 'high').
   setPriority(app, priority) {
     app.ui.taskForm.priority = priority;
     app.ui.focusAfterRender = 'setPriority:' + priority;
     app.render();
   },
+  // Due date chips: 'today' | 'tomorrow' | 'pick' (shows the date input, defaulting to 2 days out) | 'clear'.
   setDueDate(app, choice) {
     const form = app.ui.taskForm;
     app.ui.focusAfterRender = 'setDueDate:' + choice;
@@ -190,18 +203,22 @@ export const actions = {
     } else Object.assign(form, { dueDate: '', showDatePicker: false });
     app.render();
   },
+  // Close; asks first if there are unsaved edits.
   cancelTaskForm(app) {
     app.closeModal(false);
   },
+  // Try the failed save again with the same input.
   retryTaskSave(app) {
     saveTaskForm(app);
   },
 };
 
+// Updated while typing without a full redraw, so the cursor never jumps.
 export const liveUpdates = {
   titleCounter(app, value) {
     const counter = app.screenHost.querySelector('[data-counter]');
     if (counter) counter.textContent = `${value.length}/${TITLE_MAX}`;
+    // The "title required" error disappears as soon as something is typed.
     if (app.ui.taskForm.showTitleError && value.trim()) {
       app.ui.taskForm.showTitleError = false;
       app.render();

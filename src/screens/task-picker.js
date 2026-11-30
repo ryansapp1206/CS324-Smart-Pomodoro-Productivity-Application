@@ -9,12 +9,14 @@ import { actionButton, segmentButton, taskMeta } from '../ui/components.js';
 import { sendTimerCommand } from '../app/timer-client.js';
 import { saveTaskSort } from './tasks.js';
 
+// Dialog listing open tasks (plus "No task") to link to the focus session, with the same sort as the Tasks tab.
 export function taskPickerDialog(app) {
   const openTasks = app.openTasksSorted();
   const counts = app.sessionCounts();
   const selectedId = app.timer.taskId || '';
   const sortBy = app.settings().taskSort;
 
+  // One choice. aria-pressed marks the selected task for screen readers.
   const option = (taskId, title, details) => `
     <li>
       <button type="button" class="pick" data-action="pickTask" data-arg="${taskId}" data-focus-id="pickTask:${taskId}"
@@ -48,11 +50,14 @@ export function taskPickerDialog(app) {
     </div>`;
 }
 
+// Button handlers for the picker.
 export const actions = {
+  // Link the chosen task to the timer (empty id = no task) and close.
   pickTask(app, taskId) {
     app.closeModal(true);
     sendTimerCommand(app, 'setTask', taskId || null);
   },
+  // Change the sort; it's saved to settings so the Tasks tab uses it too.
   setTaskSort(app, sortBy) {
     app.ui.focusAfterRender = 'setTaskSort:' + sortBy;
     saveTaskSort(app, sortBy);
