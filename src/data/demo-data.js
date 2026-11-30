@@ -20,8 +20,15 @@ export const DEMO_USER = {
 
 const HOUR = 3600000;
 const MINUTE = 60000;
+// Every date below is computed from "now" when the demo account is created, so the
+// demo always looks recent (streaks, "due today", this week's chart).
 const iso = (ms) => new Date(ms).toISOString();
 
+/**
+ * Build one demo task.
+ * @param {number|null} dueInDays  days from today (negative = overdue), null = no due date
+ * @param {object} extra           fields to override (description, completed, …)
+ */
 function demoTask(id, title, priority, dueInDays, extra = {}) {
   const createdAt = iso(daysFromNow(-14).getTime());
   return {
@@ -38,6 +45,7 @@ function demoTask(id, title, priority, dueInDays, extra = {}) {
   };
 }
 
+// Fresh copy of the demo account's data (tasks, ~30 days of sessions, unlimited balance, default settings).
 export function createDemoData() {
   const now = Date.now();
   const tenAmOn = (dayOffset) => iso(daysFromNow(dayOffset).getTime() + 10 * HOUR);
@@ -59,6 +67,7 @@ export function createDemoData() {
   ];
 
   const sessions = [];
+  // Sessions rotate through these tasks (null = a session not linked to a task) so per-task stats have data.
   const linkedTasks = ['t_srs', 't_quiz', null, 't_bug', 't_fb'];
   const addSessions = (dayOffset, count) => {
     for (let i = 0; i < count; i++) {
@@ -78,6 +87,7 @@ export function createDemoData() {
   // Last 7 days (oldest first), then a sprinkling of older days.
   [4, 3, 0, 5, 4, 6, 2].forEach((count, index) => addSessions(index - 6, count));
   for (let daysAgo = 7; daysAgo <= 30; daysAgo++) {
+    // Fixed pattern instead of random numbers, so the demo looks the same on every device.
     const count = daysAgo % 3 === 0 ? 2 : daysAgo % 5 === 0 ? 3 : daysAgo % 7 === 0 ? 1 : 0;
     if (count) addSessions(-daysAgo, count);
   }

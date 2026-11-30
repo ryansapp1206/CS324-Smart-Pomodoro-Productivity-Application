@@ -31,6 +31,7 @@ const local = (() => {
   }
 })();
 
+// Read and parse one stored value; undefined if it is missing or not valid JSON.
 function read(key) {
   if (!local) return memory.has(key) ? structuredClone(memory.get(key)) : undefined;
   const raw = local.getItem(PREFIX + key);
@@ -102,6 +103,8 @@ if (extensionArea) {
 }
 
 // Changes made in other tabs.
+// The 'storage' event only fires in OTHER tabs, which is why set() and remove()
+// announce changes to this tab themselves.
 if (local && typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (!event.key || !event.key.startsWith(PREFIX)) return;

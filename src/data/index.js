@@ -23,6 +23,8 @@ const backend = BACKENDS[CONFIG.backend] || localBackend;
 /** 'local' resets passwords on this device (there's no email to send). */
 export const backendKind = BACKENDS[CONFIG.backend] ? CONFIG.backend : 'local';
 
+// Thin wrappers rather than re-exporting the backend module directly, so the
+// backend is chosen once here and callers never import a backend file.
 // Accounts
 export const signUp = (email, password, displayName) => backend.signUp(email, password, displayName);
 export const signIn = (email, password) => backend.signIn(email, password);

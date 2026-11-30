@@ -20,6 +20,9 @@ import { escapeHtml } from './utils.js';
 import { ALL_THEMES, DEFAULT_MODE, getEcosystem } from '../content/index.js';
 import { DEFAULT_ACCENT, findAccent } from '../content/shared.js';
 
+// Module-level state: the theme engine is a singleton shared by every screen.
+// It starts on the default ecosystem's default theme until the signed-in user's
+// settings are applied.
 let currentMode = DEFAULT_MODE;
 let currentThemeId = getEcosystem(DEFAULT_MODE).defaults.theme;
 let currentAccent = DEFAULT_ACCENT;
@@ -31,6 +34,7 @@ export function setMode(mode) {
   currentMode = getEcosystem(mode).id;
 }
 
+// The active ecosystem id ('professional' | 'brainrot').
 export function activeMode() {
   return currentMode;
 }
@@ -63,14 +67,17 @@ export function themeHasAccent() {
 
 /* ------------------------------ Themes ------------------------------ */
 
+// Look up any theme by id across both ecosystems (undefined if unknown).
 export function getTheme(id) {
   return ALL_THEMES[id];
 }
 
+// The theme object currently applied to the page.
 export function activeTheme() {
   return ALL_THEMES[currentThemeId];
 }
 
+// Id of the theme currently applied to the page.
 export function activeThemeId() {
   return currentThemeId;
 }
@@ -87,6 +94,8 @@ export function applyTheme(themeId) {
   currentThemeId = theme.id;
   if (typeof document === 'undefined') return;
 
+  // Every theme token becomes a CSS variable on <html> (e.g. tokens.primary → --primary),
+  // so the stylesheets never need to know which theme is active.
   const root = document.documentElement;
   for (const [token, value] of Object.entries(theme.tokens)) root.style.setProperty('--' + token, value);
   if (theme.accentable) {
@@ -99,6 +108,8 @@ export function applyTheme(themeId) {
   root.dataset.mode = currentMode;
   root.dataset.appearance = theme.appearance;
 
+  // Themes with extra CSS (fonts, backgrounds) get one shared <link>; switching to a
+  // theme without a stylesheet removes it so the old theme's styles don't linger.
   let link = document.getElementById('theme-stylesheet');
   if (theme.stylesheet) {
     if (!link) {
@@ -113,6 +124,7 @@ export function applyTheme(themeId) {
   }
 }
 
+// Turn the reduce-motion setting on/off; motion.css keys its rules off data-reduce-motion.
 export function applyReducedMotion(isOn) {
   if (typeof document !== 'undefined') document.documentElement.dataset.reduceMotion = isOn ? 'true' : 'false';
 }
@@ -124,6 +136,7 @@ export function applyReducedMotion(isOn) {
  * {placeholders} are filled from vars and escaped; {currency} and
  * {Currency} are always available.
  */
+// Keys already warned about, so a missing key logs once instead of on every render.
 const reportedMissingKeys = new Set();
 export function t(key, vars) {
   const theme = activeTheme();
@@ -138,6 +151,8 @@ export function t(key, vars) {
   if (!text.includes('{')) return text;
   const { name, title } = currency();
   const values = { currency: name, Currency: title, ...vars };
+  // Unknown {placeholders} are left as-is; values are HTML-escaped because the
+  // result is inserted with innerHTML.
   return text.replace(/\{(\w+)\}/g, (match, placeholder) => (placeholder in values ? escapeHtml(values[placeholder]) : match));
 }
 
