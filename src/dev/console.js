@@ -15,6 +15,7 @@ import { CONFIG } from '../config.js';
 import { handleTimerCommand } from '../services/index.js';
 import { DEMO_USER } from '../data/demo-data.js';
 
+// 60× turns each timer minute into one real second.
 const SPEEDS = [1, 10, 60];
 let panel = null;
 let openWhenAllowed = false; // ?dev in the address: open once the demo account is signed in
@@ -24,9 +25,11 @@ function isAllowed(app) {
   return CONFIG.devTools || Boolean(app.user && app.user.id === DEMO_USER.id);
 }
 
+// Load the console's CSS and listen for Ctrl+Shift+D. Called once at start-up.
 export function startDevConsole(app) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
+  // Resolved relative to this file, so it works no matter which page loaded the app.
   link.href = new URL('./console.css', import.meta.url).href;
   document.head.appendChild(link);
 
@@ -40,6 +43,7 @@ export function startDevConsole(app) {
   refreshDevConsole(app);
 }
 
+// Create the panel. Its own click listener keeps it out of the app's event system.
 function open(app) {
   panel = document.createElement('aside');
   panel.className = 'dev-console';
@@ -49,6 +53,7 @@ function open(app) {
   draw(app);
 }
 
+// Remove the panel.
 function close() {
   panel.remove();
   panel = null;
@@ -68,6 +73,7 @@ function draw(app) {
     <div class="dev-hint">Ctrl+Shift+D to hide</div>`;
 }
 
+// Handle the panel's buttons through the timer service's dev commands.
 async function onClick(app, event) {
   const button = event.target.closest('[data-dev]');
   if (!button) return;

@@ -19,6 +19,8 @@ import { updateTabTitle } from '../services/notify.js';
 import { mergeSessions, writeCache } from './account.js';
 import { refreshDevConsole } from '../dev/console.js';
 
+// The progress ring's circle has r = 96 (see screens/timer.js). Its dash offset
+// goes from the full circumference (empty) to 0 (full).
 const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
 const ALERT_MAX_AGE_MS = 60 * 60000; // show a missed alert when the page opens within an hour
 const PENDING_BANNER_DELAY_MS = 3000;
@@ -29,18 +31,23 @@ export async function sendTimerCommand(app, command, arg) {
   app.render();
 }
 
+// Time left on the timer, for the clock display.
 export function remainingMs(app) {
   return rules.remainingMs(app.timer, app.settings());
 }
 
+// Full session length (|| 1 avoids dividing by zero when drawing the ring).
 export function totalMs(app) {
   return rules.totalMs(app.timer, app.settings()) || 1;
 }
 
 /* ------------------------------- Clock ------------------------------- */
 
+// Set once the clock has asked the service to finish a session, so the 250 ms
+// tick doesn't ask again before the new timer state arrives.
 let finishRequested = false;
 
+// Start the 250 ms tick that updates the clock and notices when a session reaches 00:00.
 export function startClock(app) {
   setInterval(() => {
     if (!app.user || !app.data || app.timer.status !== 'running') return;
@@ -66,6 +73,10 @@ export { RING_CIRCUMFERENCE };
 
 /* --------------------------- Background events --------------------------- */
 
+/**
+ * Mirror what the timer service writes to storage (timer, session alerts,
+ * queued sessions). Works across tabs, so every open copy of the app stays in step.
+ */
 export function listenToBackground(app) {
   storage.onChange(STORAGE_KEYS.timer, (timer) => {
     finishRequested = false;
@@ -99,11 +110,16 @@ function addPendingSessions(app, pending) {
   app.render();
 }
 
+// On page open: show a session-end alert that was missed while the page was closed (up to an hour old).
 export async function showUnseenAlert(app) {
   const alert = await storage.get(STORAGE_KEYS.alert);
   if (alert && !alert.seen && Date.now() - alert.at < ALERT_MAX_AGE_MS) showSessionAlert(app, alert);
 }
 
+/**
+ * Show a session-end alert as the card (alerts on) or a plain toast (alerts off).
+ * A finished focus session also gets a "+points" toast.
+ */
 function showSessionAlert(app, alert) {
   const settings = app.settings();
   const { title, body, primaryLabel } = sessionEndMessage(alert);
@@ -123,6 +139,7 @@ function showSessionAlert(app, alert) {
   app.renderToasts();
 }
 
+// Mark the latest alert as seen so it isn't shown again in another tab or on the next open.
 export async function markAlertSeen() {
   const alert = await storage.get(STORAGE_KEYS.alert);
   if (alert) await storage.set(STORAGE_KEYS.alert, { ...alert, seen: true });

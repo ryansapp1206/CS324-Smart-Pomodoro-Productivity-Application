@@ -15,6 +15,7 @@ import { plainText } from '../timer/messages.js';
 import * as rules from '../timer/rules.js';
 import { ext, IS_EXTENSION } from '../core/platform.js';
 
+// App icon shown in notifications.
 const ICON = 'icons/icon128.png';
 
 export function notificationsSupported() {

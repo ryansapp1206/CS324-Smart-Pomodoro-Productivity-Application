@@ -9,6 +9,10 @@ import { storage, STORAGE_KEYS } from '../core/storage.js';
 import { daysUntil, toDayKey } from '../core/utils.js';
 import { t } from '../core/theme-engine.js';
 
+/**
+ * Show the "due soon" banner for open tasks due today or tomorrow, skipping
+ * tasks already shown today. Does nothing if deadline reminders are off.
+ */
 export async function checkDeadlineBanner(app) {
   if (!app.user || !app.data || !app.settings().deadlineReminders) return;
 
@@ -21,6 +25,7 @@ export async function checkDeadlineBanner(app) {
     );
   if (!dueSoon.length) return;
 
+  // Saved per task with today's date, so reopening the app today won't show them again.
   dueSoon.forEach((task) => (remindedOn[task.id] = today));
   await storage.set(STORAGE_KEYS.remindedOn, remindedOn);
 

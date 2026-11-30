@@ -14,6 +14,12 @@ import { icon } from '../core/icons.js';
 import { updateTabTitle } from '../services/notify.js';
 import { refreshDevConsole } from '../dev/console.js';
 
+/**
+ * Redraw the whole screen with innerHTML.
+ * Replacing the markup would normally lose focus, the text cursor and the
+ * scroll position, so they are saved first and restored after. Elements are
+ * matched across renders by their data-focus-id, since the old nodes are gone.
+ */
 export function renderApp(app) {
   const focused = document.activeElement;
   let focusIdToKeep = null;
@@ -27,11 +33,14 @@ export function renderApp(app) {
     }
   }
 
+  // Scroll is only restored when the new content is the same view (same data-scroll-key),
+  // so switching tabs starts at the top.
   const oldContent = app.screenHost.querySelector('.content');
   const oldScrollKey = oldContent && oldContent.dataset.scrollKey;
   const oldScrollTop = oldContent ? oldContent.scrollTop : 0;
 
   app.screenHost.innerHTML = app.user ? renderSignedIn(app) : renderAuthScreens(app);
+  // --mode follows the timer mode, so focus and break colors show across the app.
   app.root.style.setProperty('--mode', `var(--mode-${app.timer.mode})`);
   updateTabTitle(app.timer, app.settings()); // the app name can change with the theme
   refreshDevConsole(app); // the demo account's dev console opens and closes with sign-in
@@ -46,6 +55,8 @@ export function renderApp(app) {
   if (!focusId) return;
   const element = app.screenHost.querySelector(`[data-focus-id="${CSS.escape(focusId)}"]`);
   if (!element || element.disabled) return;
+  // A focus asked for on purpose (e.g. opening a dialog) may scroll it into view;
+  // re-focusing after a plain redraw must not make the page jump.
   element.focus({ preventScroll: !requestedFocusId });
   if (!requestedFocusId && selection && selection[0] != null) {
     try {

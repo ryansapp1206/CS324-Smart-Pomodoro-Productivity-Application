@@ -12,10 +12,16 @@ import { setByPath } from '../core/utils.js';
 import { unlockAudio } from '../audio/player.js';
 import { ACTIONS, FORMS, LIVE_UPDATES } from '../screens/index.js';
 
+/**
+ * Event delegation: one listener of each kind on the app root handles every
+ * button and input, so screens can be redrawn with innerHTML without
+ * re-attaching listeners.
+ */
 export function attachEventHandlers(app) {
   const root = app.root;
 
   root.addEventListener('click', (event) => {
+    // Browsers only allow sound after a user gesture, so any click unlocks it.
     unlockAudio();
     const button = event.target.closest('[data-action]');
 
@@ -38,6 +44,7 @@ export function attachEventHandlers(app) {
       return;
     }
 
+    // data-arg carries the button's argument, e.g. a task id.
     if (!button || button.disabled) return;
     const handler = ACTIONS[button.dataset.action];
     if (!handler) return console.warn('[actions] no action named', button.dataset.action);
@@ -69,6 +76,10 @@ function handleInput(app, input) {
   if (live) live(app, value, input);
 }
 
+/**
+ * Enter in a text field submits its form (if the submit button is enabled).
+ * Checkboxes and buttons keep their normal Enter behavior.
+ */
 function handleEnterKey(app, event) {
   const isTextInput = event.target.matches('input:not([type=checkbox]):not([type=button])');
   const form = event.target.closest('form[data-form]');
@@ -98,6 +109,7 @@ function handleEscapeKey(app, event) {
 
 /** Keep Tab / Shift+Tab inside the open dialog. */
 function trapFocusInDialog(app, event) {
+  // Dialogs can stack (a confirm dialog over the task form); only the last one in the DOM is active.
   const dialogs = app.screenHost.querySelectorAll('.trap');
   const topDialog = dialogs[dialogs.length - 1];
   if (!topDialog) return;
@@ -109,6 +121,7 @@ function trapFocusInDialog(app, event) {
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
 
+  // Focus escaped the dialog (e.g. it just opened): bring it back to the first control.
   if (!topDialog.contains(document.activeElement)) {
     event.preventDefault();
     first.focus();
