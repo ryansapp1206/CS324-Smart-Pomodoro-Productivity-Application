@@ -9,6 +9,7 @@
 import { activeEcosystem } from '../core/theme-engine.js';
 
 export const SHOP_KINDS = ['theme', 'sound', 'avatar'];
+// Colors shown as the theme's preview dots in the shop when a theme doesn't define its own swatch.
 const THEME_SWATCH_TOKENS = ['bg', 'surface', 'mode-focus', 'mode-short', 'mode-long'];
 
 /** Each kind of item and the setting that records which one is equipped. */
@@ -24,6 +25,7 @@ export const INITIALS_AVATAR = {
   color: '',
 };
 
+// Preview colors for a theme: its own `swatch` list, or the colors of THEME_SWATCH_TOKENS.
 function themeSwatch(theme) {
   return theme.swatch || THEME_SWATCH_TOKENS.map((token) => theme.tokens[token]);
 }
@@ -44,10 +46,12 @@ export function shopItems(kind) {
   }));
 }
 
+// One item of the active ecosystem by kind and id (undefined if it isn't in this ecosystem).
 export function findShopItem(kind, id) {
   return shopItems(kind).find((item) => item.id === id);
 }
 
+// The id a purchase is saved under, e.g. 'theme:dark'.
 export function itemKey(kind, id) {
   return `${kind}:${id}`;
 }
