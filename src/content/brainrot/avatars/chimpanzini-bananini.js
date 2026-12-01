@@ -6,6 +6,7 @@ export default {
   name: 'Chimpanzini Bananini',
   description: 'Half banana, all chaos.',
   price: 80,
+  image: new URL('./chimpanzini bananini.jpg', import.meta.url).href,
   icon: 'leaf', // from src/core/icons.js
   color: '#fff176', // badge background
 };

@@ -6,6 +6,7 @@ export default {
   name: 'Bombardiro Crocodilo',
   description: 'Flies in, takes over.',
   price: 120,
+  image: new URL('./Bombardiro-Crocodilo-Official-Italian-Brainrot-Character.webp', import.meta.url).href,
   icon: 'plane', // from src/core/icons.js
   color: '#7cb342', // badge background
 };

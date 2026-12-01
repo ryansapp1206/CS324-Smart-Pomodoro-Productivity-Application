@@ -6,6 +6,7 @@ export default {
   name: 'Tralalero Tralala',
   description: 'Shark. Sneakers. Iconic.',
   price: 100,
+  image: new URL('./tralelero tralala.avif', import.meta.url).href,
   icon: 'fish', // from src/core/icons.js
   color: '#4fc3f7', // badge background
 };

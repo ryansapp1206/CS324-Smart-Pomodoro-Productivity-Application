@@ -6,6 +6,7 @@ export default {
   name: 'Brr Brr Patapim',
   description: 'Forest energy. Big feet.',
   price: 80,
+  image: new URL('./brr brr patapim.webp', import.meta.url).href,
   icon: 'tree', // from src/core/icons.js
   color: '#a5d6a7', // badge background
 };
