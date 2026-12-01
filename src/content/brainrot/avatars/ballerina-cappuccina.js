@@ -6,6 +6,7 @@ export default {
   name: 'Ballerina Cappuccina',
   description: 'Graceful. Caffeinated.',
   price: 120,
+  image: new URL('./ballerino cappuccino.webp', import.meta.url).href,
   icon: 'coffee', // from src/core/icons.js
   color: '#f8bbd0', // badge background
 };
