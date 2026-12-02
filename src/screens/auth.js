@@ -7,7 +7,7 @@ import { escapeHtml } from '../core/utils.js';
 import { icon, spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
 import { t, decoration } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
-import { isValidEmail, PASSWORD_MIN, DISPLAY_NAME_MAX } from '../data/model.js';
+import { isValidEmail, PASSWORD_MIN, DISPLAY_NAME_MAX, RESET_LINK_MINUTES } from '../data/model.js';
 import { DEMO_USER } from '../data/demo-data.js';
 import { signIn } from '../app/account.js';
 import { actionButton, banner, errorMessage } from '../ui/components.js';
@@ -67,7 +67,11 @@ function submitButton(app, labelKey, busyLabelKey) {
 // Error that isn't tied to one field (e.g. wrong email or password), announced as an alert.
 function formErrorBanner(app) {
   const error = app.ui.errors.form;
-  return error ? banner('danger', 'alert', error, { role: 'alert' }) : '';
+  if (!error) return '';
+  const retry = app.ui.errors.retry
+    ? `<div class="banner-actions">${actionButton('retryForgot', t('sync.retry'), { className: 'btn btn-sm', icon: 'refresh', disabled: app.ui.isBusy })}</div>`
+    : '';
+  return banner('danger', 'alert', `<div>${error}</div>${retry}`, { role: 'alert' });
 }
 
 // The eye button switches every password field on the screen between hidden and visible.
@@ -158,6 +162,17 @@ function forgotPasswordScreen(app) {
       ${backToLoginLink()}
     </form>`;
 }
+// After step 1: the same message whether or not the email has an account here, so it doesn't give that away.
+function checkEmailScreen() {
+  return `
+    <div>
+      <h1 tabindex="-1" data-focus-id="authCheckTitle">${t('auth.check.title')}</h1>
+      <p class="auth-sub">${t('auth.check.sub')}</p>
+      <p class="auth-sub">${t('auth.check.body', { minutes: RESET_LINK_MINUTES })}</p>
+      <p class="auth-alt">${actionButton('goToAuthScreen', t('auth.check.again'), { arg: 'forgot', className: 'btn-link' })}</p>
+      ${backToLoginLink()}
+    </div>`;
+}
 
 // Step 2 of password reset: choose and confirm a new password.
 function resetPasswordScreen(app) {
@@ -181,6 +196,7 @@ const AUTH_SCREENS = {
   login: loginScreen,
   register: registerScreen,
   forgot: forgotPasswordScreen,
+  checkEmail: checkEmailScreen,
   reset: resetPasswordScreen,
 };
 
@@ -282,18 +298,20 @@ export const forms = {
         await data.resetPassword(email);
         sent = true;
       },
-      (error) => (app.ui.errors.form = error.message)
+      (error) => {
+        app.ui.errors.form = error.message;
+        if (error.code === 'network') app.ui.errors.retry = true; // couldn't send the email: offer Retry
+      }
     );
     if (!sent) return;
-    // Accounts live on this device, so the new password is chosen right here.
-    Object.assign(app.ui, { resetEmail: email, screen: 'reset', errors: {} });
-    app.ui.authForm.password = '';
-    app.ui.authForm.password2 = '';
-    app.ui.focusAfterRender = 'authForm.password';
+    // The same screen for every email, so it doesn't show which ones have an account.
+    Object.assign(app.ui, { screen: 'checkEmail', errors: {} });
+    app.ui.focusAfterRender = 'authCheckTitle';
     app.render();
   },
 
-  // Save the new password and return to log in with the email filled in.
+  /**
+   * // Save the new password and return to log in with the email filled in.
   async reset(app) {
     const form = app.ui.authForm;
     const errors = {};
@@ -306,15 +324,56 @@ export const forms = {
     }
 
     let done = false;
+    let linkProblem = null;
     await withBusy(
       app,
       async () => {
         await data.confirmPasswordReset(app.ui.resetEmail, form.password);
-        done = true;
+        sent = true;
       },
       (error) => (app.ui.errors.form = error.message)
     );
+    if (!sent) return;
+    // The same screen for every email, so it doesn't show which ones have an account.
+    Object.assign(app.ui, { screen: 'checkEmail', errors: {} });
+    app.ui.focusAfterRender = 'authCheckTitle';
+    app.render();
+  },*/
+
+  // Save the new password (using the code from the link) and return to log in with the email filled in.
+  async reset(app) {
+    const form = app.ui.authForm;
+    const errors = {};
+    if (form.password.length < PASSWORD_MIN) errors.password = t('auth.err.pwShort');
+    else if (form.password !== form.password2) errors.password2 = t('auth.err.pwMatch');
+    app.ui.errors = errors;
+    if (Object.keys(errors).length) {
+      app.ui.focusAfterRender = 'authForm.' + Object.keys(errors)[0];
+      return app.render();
+    }
+
+    let done = false;
+    let linkProblem = null;
+    await withBusy(
+      app,
+      async () => {
+        await data.confirmPasswordReset(app.ui.resetCode, form.password);
+        done = true;
+      },
+      (error) => {
+        // The link expired or was used while this screen was open: back to Forgot password.
+        if (error.code === 'invalid-reset-link') linkProblem = error.message;
+        else app.ui.errors.form = error.message;
+      }
+    );
+    if (linkProblem) {
+      Object.assign(app.ui, { screen: 'forgot', resetCode: '', errors: { form: linkProblem } });
+      app.ui.authForm = { email: app.ui.resetEmail, password: '', password2: '', name: '' };
+      app.ui.focusAfterRender = 'authForm.email';
+      return app.render();
+    }
     if (!done) return;
+    app.ui.resetCode = '';
     app.ui.screen = 'login';
     app.ui.authForm = { email: app.ui.resetEmail, password: '', password2: '', name: '' };
     app.ui.notice = t('auth.reset.done');
@@ -334,6 +393,10 @@ export const actions = {
     app.ui.errors = {};
     app.ui.focusAfterRender = 'submit-login';
     app.render();
+  },
+   // "Retry" under a failed reset email: send it again.
+  retryForgot(app) {
+    return forms.forgot(app);
   },
   // Switch between log in / register / forgot, clearing errors and hiding passwords again.
   goToAuthScreen(app, screen) {

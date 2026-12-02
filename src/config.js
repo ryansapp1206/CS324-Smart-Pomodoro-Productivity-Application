@@ -20,6 +20,7 @@ export const CONFIG = {
   syncPort: 47821,
   syncDownloadUrl: 'https://ryansapp1206.github.io/cs324/downloads/pomodoro-sync.mjs',
   devTools: false,
+  siteUrl: 'https://ryansapp1206.github.io/cs324/',
   emailjs: {
     serviceId: 'service_cq5ad7b',
     templateId: 'template_d1whwx8',

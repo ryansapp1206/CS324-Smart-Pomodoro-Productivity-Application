@@ -39,6 +39,36 @@ export function mergeSessions(saved, pending) {
   return [...byId.values()].sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }
 
+function takeResetCode() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('reset')) return null;
+  const code = params.get('reset') || '';
+  params.delete('reset');
+  const query = params.toString();
+  try {
+    history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  } catch { /* the link still works once */ }
+  return code;
+}
+
+async function checkResetLink(code) {
+  try { return { email: await data.checkResetCode(code) }; }
+  catch { return { error: t('auth.err.resetLink') }; }
+}
+
+async function openResetScreen(app, email, code, wasSignedIn) {
+  if (wasSignedIn) await logout(app);
+  Object.assign(app.ui, { screen: 'reset', resetEmail: email, resetCode: code, errors: {}, notice: null });
+  app.ui.focusAfterRender = 'authForm.password';
+  app.render();
+}
+
+function showExpiredLink(app, message) {
+  Object.assign(app.ui, { screen: 'forgot', errors: { form: message }, notice: null });
+  app.ui.focusAfterRender = 'authForm.email';
+  app.render();
+}
+
 /** Page opened: restore the timer and the signed-in user (stay signed in, req 1.4). */
 export async function boot(app) {
   const savedSettings = await storage.get(STORAGE_KEYS.settings);
@@ -48,14 +78,19 @@ export async function boot(app) {
   app.timer = (await storage.get(STORAGE_KEYS.timer)) || createIdleTimer();
   listenToBackground(app);
   startClock(app);
-
+  
+  const resetCode = takeResetCode();
+  const resetLink = resetCode === null ? null : await checkResetLink(resetCode);
   const user = await data.getCurrentUser();
+  if (resetLink && resetLink.email) return openResetScreen(app, resetLink.email, resetCode, Boolean(user));
+  if (resetLink && !user) return showExpiredLink(app, resetLink.error);
   if (!user) return app.render();
   app.user = user;
   app.ui.screen = 'main';
   await listenToSync(app);
   await loadAccount(app);
   await showUnseenAlert(app);
+  if (resetLink) app.toast(resetLink.error, 'danger', 'alert'); // signed in, bad link
 }
 
 export async function signIn(app, user) {
@@ -133,7 +168,6 @@ export async function loadAccount(app, { showToast = false, quiet = false } = {}
       app.loadState = 'error';
     }
   }
-
   // A quiet reload leaves a Settings preview alone until it's saved or cancelled.
   if (app.data && !(quiet && app.ui.tab === 'settings')) applyAppearance(app);
   app.render();

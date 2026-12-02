@@ -123,6 +123,7 @@ export const STORAGE_KEYS = {
   remindedOn: 'remindedOn', // deadline banner log: { taskId: 'YYYY-MM-DD' }
   notifiedOn: 'notifiedOn', // deadline notification log: { taskId: 'YYYY-MM-DD' }
   localStore: 'localStore', // accounts and their data (src/data/local-backend.js)
+  passwordReset: 'passwordReset', // the pending reset link: { email, codeHash, expiresAt } (src/data/local-backend.js)
   legacyMockCloud: 'mockCloud', // the prototype's store, moved into localStore once
   syncDevice: 'syncDevice', // this app's id, name and token for the local sync service
   syncConfig: 'syncConfig', // { autoSync } for this device

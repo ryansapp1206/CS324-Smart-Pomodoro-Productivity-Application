@@ -17,9 +17,11 @@
 import { storage, STORAGE_KEYS } from '../core/storage.js';
 import { makeId, nowIso } from '../core/utils.js';
 import { DataError } from './errors.js';
+import { resetLinkFor, sendResetEmail } from '../services/email.js';
 import {
   DEFAULT_SETTINGS,
   PASSWORD_MIN,
+  RESET_LINK_MINUTES,
   filterSessionsByDays,
   isValidEmail,
   normalizeSettings,
@@ -193,7 +195,7 @@ export async function signOut() {
  * Accounts live on this device, so there's no email to send. This checks
  * that the account exists here; the app then asks for the new password.
  */
-export async function resetPassword(email) {
+/*export async function resetPassword(email) {
   if (!isValidEmail(email)) throw new DataError('invalid-email', 'auth.err.email');
   const store = await loadStore();
   if (!store.users[String(email).trim().toLowerCase()]) throw new DataError('not-found', 'auth.err.noLocalAccount');
@@ -208,6 +210,72 @@ export async function confirmPasswordReset(email, newPassword) {
   user.passwordHash = await hashPassword(newPassword, user.salt);
   delete user.legacyHash;
   await storage.set(STORAGE_KEYS.localStore, store);
+}*/
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function newResetCode() {
+  return [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const invalidResetLink = () => new DataError('invalid-reset-link', 'auth.err.resetLink');
+
+async function accountForResetCode(code) {
+  const saved = await storage.get(STORAGE_KEYS.passwordReset);
+  if (!saved || typeof code !== 'string' || !code) throw invalidResetLink();
+  if (!(Date.now() <= saved.expiresAt)) {
+    await storage.remove(STORAGE_KEYS.passwordReset);
+    throw invalidResetLink();
+  }
+  if ((await sha256Hex(code)) !== saved.codeHash) throw invalidResetLink();
+  const store = await loadStore();
+  const user = store.users[saved.email];
+  if (!user) throw invalidResetLink();
+  return { store, user };
+}
+
+/**
+ * Email the account a one-time reset link (src/services/email.js).
+ * Only the SHA-256 hash of the code is saved here, with the email and when the
+ * link expires. A newer request replaces the older link.
+ * An email with no account here succeeds too, and sends nothing, so nobody
+ * can use this to find out which emails have accounts.
+ */
+export async function resetPassword(email) {
+  if (!isValidEmail(email)) throw new DataError('invalid-email', 'auth.err.email');
+  const store = await loadStore();
+  const user = store.users[String(email).trim().toLowerCase()];
+  if (!user) return; // same result as a real account, and nothing is sent
+
+  const code = newResetCode();
+  await storage.set(STORAGE_KEYS.passwordReset, {
+    email: user.email,
+    codeHash: await sha256Hex(code),
+    expiresAt: Date.now() + RESET_LINK_MINUTES * 60 * 1000,
+  });
+  try {
+    await sendResetEmail(user.email, user.displayName, resetLinkFor(code));
+  } catch (error) {
+    await storage.remove(STORAGE_KEYS.passwordReset);
+    throw error;
+  }
+}
+// The email of the account this reset code is for, or throws 'invalid-reset-link'.
+export async function checkResetCode(code) {
+  const { user } = await accountForResetCode(code);
+  return user.email;
+}
+// Check the code again, set the new password and delete the code so the link can't be used twice.
+export async function confirmPasswordReset(code, newPassword) {
+  const { store, user } = await accountForResetCode(code);
+  if (String(newPassword || '').length < PASSWORD_MIN) throw new DataError('weak-password', 'auth.err.pwShort');
+  user.salt = newSalt();
+  user.passwordHash = await hashPassword(newPassword, user.salt);
+  delete user.legacyHash;
+  await storage.set(STORAGE_KEYS.localStore, store);
+  await storage.remove(STORAGE_KEYS.passwordReset);
 }
 
 export async function getCurrentUser() {

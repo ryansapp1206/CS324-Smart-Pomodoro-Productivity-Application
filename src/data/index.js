@@ -13,6 +13,7 @@
 
 import { CONFIG } from '../config.js';
 import * as localBackend from './local-backend.js';
+import { DataError } from './errors.js';
 
 const BACKENDS = {
   local: localBackend,
@@ -33,9 +34,14 @@ export const resetPassword = (email) => backend.resetPassword(email);
 export const getCurrentUser = () => backend.getCurrentUser();
 export const updateProfile = (changes) => backend.updateProfile(changes);
 
-/** Local backend: sets the new password straight away (a server backend emails a link instead). */
-export const confirmPasswordReset = (email, newPassword) =>
-  backend.confirmPasswordReset ? backend.confirmPasswordReset(email, newPassword) : Promise.resolve();
+ /** The two steps behind the link in the reset email (a server backend has its own page for them):
+ * checkResetCode(code) resolves to the account's email, or throws 'invalid-reset-link';
+ * confirmPasswordReset(code, newPassword) checks the code again and saves the new password.
+ */
+export const checkResetCode = (code) =>
+  backend.checkResetCode ? backend.checkResetCode(code) : Promise.reject(new DataError('invalid-reset-link', 'auth.err.resetLink'));
+export const confirmPasswordReset = (code, newPassword) =>
+  backend.confirmPasswordReset ? backend.confirmPasswordReset(code, newPassword) : Promise.resolve();
 
 // Tasks
 export const getTasks = () => backend.getTasks();

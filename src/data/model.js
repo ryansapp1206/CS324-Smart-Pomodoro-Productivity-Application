@@ -19,6 +19,7 @@ export const TITLE_MAX = 100;
 export const DESCRIPTION_MAX = 1000;
 export const DISPLAY_NAME_MAX = 40;
 export const PASSWORD_MIN = 8;
+export const RESET_LINK_MINUTES = 30;
 export const SESSIONS_PER_LONG_BREAK = 4;
 
 /** Allowed range (minutes) for each timer length. */
