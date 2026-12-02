@@ -310,36 +310,6 @@ export const forms = {
     app.render();
   },
 
-  /**
-   * // Save the new password and return to log in with the email filled in.
-  async reset(app) {
-    const form = app.ui.authForm;
-    const errors = {};
-    if (form.password.length < PASSWORD_MIN) errors.password = t('auth.err.pwShort');
-    else if (form.password !== form.password2) errors.password2 = t('auth.err.pwMatch');
-    app.ui.errors = errors;
-    if (Object.keys(errors).length) {
-      app.ui.focusAfterRender = 'authForm.' + Object.keys(errors)[0];
-      return app.render();
-    }
-
-    let done = false;
-    let linkProblem = null;
-    await withBusy(
-      app,
-      async () => {
-        await data.confirmPasswordReset(app.ui.resetEmail, form.password);
-        sent = true;
-      },
-      (error) => (app.ui.errors.form = error.message)
-    );
-    if (!sent) return;
-    // The same screen for every email, so it doesn't show which ones have an account.
-    Object.assign(app.ui, { screen: 'checkEmail', errors: {} });
-    app.ui.focusAfterRender = 'authCheckTitle';
-    app.render();
-  },*/
-
   // Save the new password (using the code from the link) and return to log in with the email filled in.
   async reset(app) {
     const form = app.ui.authForm;
