@@ -1,12 +1,8 @@
 /* =====================================================================
    SCREEN: DEVICES (sync over the local network)
    Opened from Settings → Sync and from the header's sync menu.
-     - this device: its name, the sync service, auto-sync
-     - the pairing in progress: the code to type, or the code to show
-     - paired devices: sync now, unpair
-     - nearby devices: select one to pair with it
-     - add a device by address, and troubleshooting (firewall, doctor)
-   Everything shown comes from app.sync (src/app/sync-client.js); buttons
+   Shows this device, pairing in progress, paired devices, nearby devices,
+   add-by-address, and troubleshooting. Data comes from app.sync; buttons
    run sync commands (src/sync/engine.js).
    ===================================================================== */
 
@@ -30,6 +26,7 @@ export function syncErrorText(error) {
   return t('sync.err.generic', { code });
 }
 
+/** Format a timestamp as "just now", "X min ago", "HH:MM", or "MMM DD". */
 function whenText(timestamp) {
   if (!timestamp) return t('sync.neverSynced');
   const minutes = Math.floor((Date.now() - timestamp) / 60000);
@@ -52,14 +49,14 @@ function commandBox(command) {
     </div>`;
 }
 
-/** How to run the sync script: its real path once the service has told us, the file name before that. */
+/** Returns the node command to run the sync script (real path if known, else filename). */
 function scriptCommand(app, args) {
   const script = app.sync.status.serviceInfo?.script;
   const path = app.sync.status.service === 'online' && script ? `"${script}"` : SCRIPT;
   return `node ${path}${args ? ' ' + args : ''}${SYNC_PORT !== 47821 ? ` --port ${SYNC_PORT}` : ''}`;
 }
 
-/** The firewall commands for this computer: from the service when it's running, otherwise a best guess from the browser. */
+/** Firewall commands from the service if online, else a best guess from the UA. */
 function firewallCommands(app) {
   const plan = app.sync.status.service === 'online' ? app.sync.status.serviceInfo?.firewall : null;
   if (plan) return { name: plan.firewall, commands: plan.commands, note: plan.note };
@@ -89,6 +86,7 @@ function firewallCommands(app) {
 
 /* ------------------------------ Sections ------------------------------ */
 
+/** Top notice banner (success/info) shown for 15 seconds. */
 function noticeBanner(app) {
   const notice = app.sync.status.notice;
   if (!notice || Date.now() - notice.at > 15000) return '';
@@ -97,6 +95,7 @@ function noticeBanner(app) {
   });
 }
 
+/** Pairing card shown while a pairing is in progress. */
 function pairingCard(app) {
   const pairing = app.sync.pairing;
   if (!pairing) return '';
@@ -175,6 +174,7 @@ function pairingCard(app) {
   return `<section class="card pair-card" aria-live="polite" aria-label="${t('sync.pair.title')}: ${name}">${body}</section>`;
 }
 
+/** Sync service status line with install/download commands when offline. */
 function serviceLine(app) {
   const status = app.sync.status;
   if (status.service === 'online') {
@@ -193,6 +193,7 @@ function serviceLine(app) {
     ${commandBox(`node ${SCRIPT} install`)}`;
 }
 
+/** This device: name input, service status, auto-sync toggle. */
 function thisDeviceCard(app) {
   const name = app.ui.deviceName ?? app.sync.device?.name ?? '';
   return `
@@ -212,6 +213,7 @@ function thisDeviceCard(app) {
     </section>`;
 }
 
+/** Paired devices list with sync and unpair actions. */
 function pairedCard(app) {
   const nearbyIds = new Set((app.sync.status.nearby || []).map((device) => device.deviceId));
   const rows = app.sync.peers
@@ -237,6 +239,7 @@ function pairedCard(app) {
     </section>`;
 }
 
+/** Nearby unpaired devices available for pairing. */
 function nearbyCard(app) {
   const status = app.sync.status;
   const pairedIds = new Set(app.sync.peers.map((peer) => peer.deviceId));
@@ -276,6 +279,7 @@ function nearbyCard(app) {
     </section>`;
 }
 
+/** Add a paired device by IP address. */
 function addByAddressCard(app) {
   return `
     <section class="card">
@@ -290,6 +294,7 @@ function addByAddressCard(app) {
     </section>`;
 }
 
+/** Troubleshooting: firewall commands, doctor, same-computer tips. */
 function troubleshootingCard(app) {
   const firewall = firewallCommands(app);
   const addresses = app.sync.status.serviceInfo?.addresses || [];
@@ -334,7 +339,7 @@ export function devicesScreen(app) {
     ${troubleshootingCard(app)}`;
 }
 
-/** A pairing request while the user is elsewhere in the app. */
+/** Pairing request banner shown when user is on another screen. */
 export function pairingRequestBanner(app) {
   const pairing = app.sync.pairing;
   if (app.ui.screen === 'devices' || !pairing || pairing.role !== 'responder' || !['waiting-reveal', 'show-code'].includes(pairing.stage)) return '';
@@ -345,6 +350,7 @@ export function pairingRequestBanner(app) {
 
 /* ------------------------------ Actions ------------------------------ */
 
+/** Run a sync command with toast handling. */
 async function run(app, command, args, { success, onError } = {}) {
   const result = await runSync(command, ...args);
   if (!result.ok) {
