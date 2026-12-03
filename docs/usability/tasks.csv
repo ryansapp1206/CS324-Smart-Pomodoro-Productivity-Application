@@ -1,1 +1,8 @@
 participant,task,outcome,seconds,errors,notes
+P1,T1 Register,success,25,0,
+P1,T2 Add task,success,49,0,
+P1,T3 Set focus length,success,101,0,some difficultry finding where to change the focus length
+P1, T4 Start session for the task, success,23
+P1, T5 Find completed-session count, success,20
+P1, T6 Mark the task done, success,28
+P1, T7 Sign out, success,4
