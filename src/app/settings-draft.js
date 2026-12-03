@@ -1,8 +1,7 @@
 /* =====================================================================
    SETTINGS DRAFT
-   The Settings tab edits a copy (app.ui.settingsDraft). Nothing is saved
-   until Save; Cancel throws the copy away. Durations are kept as text while
-   typing so a half-typed number doesn't jump around.
+   Settings tab edits a copy (app.ui.settingsDraft); saved only on Save.
+   Durations stay as text while typing so half-typed numbers don't jump.
    ===================================================================== */
 
 import { t } from '../core/theme-engine.js';
@@ -30,7 +29,7 @@ export function settingsErrors(draft) {
   return errors;
 }
 
-/** The draft as real settings. The task sort is saved from the Tasks screen, so it keeps the current value. */
+/** Convert draft to real settings; task sort & achievementsCollapsed persist from current. */
 export function draftToSettings(draft, current) {
   const settings = structuredClone(draft);
   for (const key of Object.keys(DURATION_LIMITS)) settings.durations[key] = Number(draft.durations[key]);

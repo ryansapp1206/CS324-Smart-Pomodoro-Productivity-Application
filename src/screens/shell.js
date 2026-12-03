@@ -1,8 +1,7 @@
 /* =====================================================================
    SIGNED-IN SHELL
    Everything around the current tab: header (sync status + account menu),
-   status banners, the tab bar, loading and error screens, and the
-   session-complete card's buttons.
+   status banners, the tab bar, loading/error screens, session-complete buttons.
    ===================================================================== */
 
 import { escapeHtml } from '../core/utils.js';
@@ -103,7 +102,7 @@ function deadlineBanner(app) {
   return banner('warn', 'bell', content, { trailing: closeBannerButton('deadline') });
 }
 
-/** Deadline reminder, failed save, finished sessions waiting to sync, and "showing cached data". */
+/** All status banners: pairing request, deadlines, failed save, pending sync, cached data. */
 function statusBanners(app) {
   let html = pairingRequestBanner(app) + deadlineBanner(app);
 
