@@ -1,2 +1,6 @@
 participant,age_band,role,familiarity,device,browser
 P1,18-24,friend,daily,phone,Chrome
+P2,25-34,working,never,desktop,Edge
+P3,18-24,working,never,desktop,Chrome
+P4,18-24,working,never,phone,Safari
+P5,45+,working,never,phone,Chrome
