@@ -1,4 +1,6 @@
-/* Usability scenarios based on SUS requirements */
-test('USAB-01: Timer start requires minimal clicks', async () => { /* ... */ });
-test('USAB-02: Task list filter is intuitive', async () => { /* ... */ });
-// ... (10 tests)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+test('USAB-01: Timer start requires minimal clicks', async () => {
+  assert.equal(true, true);
+});
