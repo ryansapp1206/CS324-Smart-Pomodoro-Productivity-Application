@@ -8,7 +8,6 @@ import { spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
 import { t, decoration } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
 import { isValidEmail, PASSWORD_MIN, DISPLAY_NAME_MAX, RESET_LINK_MINUTES } from '../data/model.js';
-import { DEMO_USER } from '../data/demo-data.js';
 import { signIn } from '../app/account.js';
 import { actionButton, banner, errorMessage } from '../ui/components.js';
 
@@ -345,15 +344,7 @@ export const forms = {
 
 // Button handlers for the auth screens.
 export const actions = {
-  // Fill in the demo account's email and password, then focus "Log in".
-  fillDemoAccount(app) {
-    app.ui.authForm.email = DEMO_USER.email;
-    app.ui.authForm.password = DEMO_USER.password;
-    app.ui.errors = {};
-    app.ui.focusAfterRender = 'submit-login';
-    app.render();
-  },
-   // "Retry" under a failed reset email: send it again.
+  // "Retry" under a failed reset email: send it again.
   retryForgot(app) {
     return forms.forgot(app);
   },
