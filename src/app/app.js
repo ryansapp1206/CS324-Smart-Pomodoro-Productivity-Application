@@ -21,6 +21,7 @@ import { createIdleTimer } from '../timer/rules.js';
 import { createUiState, taskFormSnapshot } from './state.js';
 import { createSettingsDraft, hasUnsavedSettings } from './settings-draft.js';
 import { applyAppearance } from './account.js';
+import { playEffect } from './effects.js';
 import { playSound } from '../services/sound.js';
 import { renderApp, renderToasts } from './render.js';
 import { emptySyncView } from './sync-client.js';
@@ -155,7 +156,10 @@ export class App {
   celebrateNewAchievements(before) {
     if (this.settings().showAchievements === false) return; // still tracked, just no pop-ups
     const after = this.achievementIds();
-    if ([...after].some((id) => !before.has(id))) playSound('achievement');
+    if ([...after].some((id) => !before.has(id))) {
+      playSound('achievement');
+      playEffect('achievement');
+    }
     for (const achievement of ACHIEVEMENTS) {
       if (after.has(achievement.id) && !before.has(achievement.id)) {
         const name = t('ach.' + achievement.id);

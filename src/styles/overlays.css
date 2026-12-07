@@ -170,6 +170,27 @@
   font-weight: 600;
 }
 
+/* ---- Full-screen theme effects (src/app/effects.js) ---- */
+.effects-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.effects-layer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+/* Not loaded yet: no broken-image icon. */
+.effects-layer img:not([src]) {
+  display: none;
+}
+
 /* ---- Alerts and toasts ---- */
 .toast-layer {
   position: absolute;

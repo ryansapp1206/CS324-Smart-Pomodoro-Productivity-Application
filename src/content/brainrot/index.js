@@ -15,6 +15,7 @@
 import copy from './copy.js';
 
 import brainrot from './themes/brainrot/theme.js';
+import mlg from './themes/mlg/theme.js';
 import sigmaGrindset from './themes/sigma-grindset/theme.js';
 import alphaWolf from './themes/alpha-wolf/theme.js';
 import mogger from './themes/mogger/theme.js';
@@ -22,6 +23,7 @@ import sixSeven from './themes/six-seven/theme.js';
 import tralaleroTralala from './themes/tralalero-tralala/theme.js';
 import tungTungTungSahur from './themes/tung-tung-tung-sahur/theme.js';
 
+import mlgSound from './sounds/mlg.js';
 import tungTungTungSahurSound from './sounds/tung-tung-tung-sahur.js';
 import sixSevenChime from './sounds/six-seven-chime.js';
 import tralaleroTune from './sounds/tralalero-tune.js';
@@ -52,9 +54,9 @@ export default {
   defaults: { theme: 'brainrot', soundPack: 'tung-tung-tung-sahur', avatar: 'initials' },
 
   /** Shown in this order in Settings and the Shop. */
-  themes: [brainrot, sigmaGrindset, alphaWolf, mogger, sixSeven, tralaleroTralala, tungTungTungSahur],
+  themes: [brainrot, mlg, sigmaGrindset, alphaWolf, mogger, sixSeven, tralaleroTralala, tungTungTungSahur],
   // One pack per brainrot theme or character.
-  sounds: [tungTungTungSahurSound, sixSevenChime, tralaleroTune, sigmaBassDrop, moggerHorn, alphaHowl],
+  sounds: [tungTungTungSahurSound, mlgSound, sixSevenChime, tralaleroTune, sigmaBassDrop, moggerHorn, alphaHowl],
   avatars: [
     tungTungTungSahurAvatar,
     tralaleroTralalaAvatar,

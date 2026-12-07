@@ -12,6 +12,7 @@ import { createIdleTimer } from '../timer/rules.js';
 import { createUiState } from './state.js';
 import { checkDeadlineBanner } from './deadlines.js';
 import { listenToBackground, showUnseenAlert, startClock } from './timer-client.js';
+import { preloadEffects } from './effects.js';
 import { listenToSync } from './sync-client.js';
 
 /** Mode (content ecosystem), theme, button color and reduced motion from the saved settings (also undoes a Settings preview). */
@@ -20,6 +21,7 @@ export function applyAppearance(app) {
   setAccent(app.settings().accent);
   applyTheme(app.settings().theme);
   applyReducedMotion(app.settings().reduceMotion);
+  preloadEffects();
 }
 
 /** Keep a copy of the settings for the timer and reminders (src/services/). */

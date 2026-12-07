@@ -70,6 +70,7 @@ export const SOUND_EVENTS = {
   breakEnd: 1, // a break finished
   smallWin: 1, // task done, item bought or equipped
   stopEarly: 2, // a session was stopped or reset before the end
+  click: 0, // any button; only for packs with their own click sound
 };
 
 /**
@@ -120,7 +121,8 @@ function playNotesFor(pack, event) {
  */
 export function playPackEvent(packId, event) {
   const pack = findSoundPack(packId);
-  const priority = SOUND_EVENTS[event] || 1;
+  if (event === 'click' && !pack.files?.click) return; // most packs have no click sound
+  const priority = pack.priorities?.[event] ?? SOUND_EVENTS[event] ?? 1;
   // Recorded packs fall back to their `default` clip for events without their own file.
   const file = pack.files && (pack.files[event] || pack.files.default);
   if (current && !current.audio.ended) {
@@ -130,6 +132,11 @@ export function playPackEvent(packId, event) {
   }
   if (!pack.files) return playNotesFor(pack, event);
   if (file) playFile(file, priority);
+}
+
+/** Stop the audio file that's playing, if any. */
+export function stopSound() {
+  current?.audio.pause();
 }
 
 /** Kept for older callers: same as playPackEvent. */

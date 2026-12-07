@@ -10,6 +10,7 @@
 
 import { playPackEvent } from '../audio/player.js';
 import { loadSettings } from './context.js';
+import { getEcosystem } from '../content/index.js';
 
 let output = (packId, event) => playPackEvent(packId, event);
 
@@ -20,5 +21,8 @@ export function setSoundOutput(play) {
 
 export async function playSound(event) {
   const settings = await loadSettings();
-  if (settings.alertSound) output(settings.soundPack, event, settings.mode);
+  if (!settings.alertSound) return;
+  // A theme can come with its own sound pack, which is used while the theme is on.
+  const theme = getEcosystem(settings.mode).themes.find((candidate) => candidate.id === settings.theme);
+  output(theme?.soundPack || settings.soundPack, event, settings.mode);
 }
