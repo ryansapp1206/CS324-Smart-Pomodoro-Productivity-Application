@@ -191,26 +191,6 @@ export async function signOut() {
   await storage.remove(STORAGE_KEYS.auth);
 }
 
-/**
- * Accounts live on this device, so there's no email to send. This checks
- * that the account exists here; the app then asks for the new password.
- */
-/*export async function resetPassword(email) {
-  if (!isValidEmail(email)) throw new DataError('invalid-email', 'auth.err.email');
-  const store = await loadStore();
-  if (!store.users[String(email).trim().toLowerCase()]) throw new DataError('not-found', 'auth.err.noLocalAccount');
-}
-
-export async function confirmPasswordReset(email, newPassword) {
-  if (String(newPassword || '').length < PASSWORD_MIN) throw new DataError('weak-password', 'auth.err.pwShort');
-  const store = await loadStore();
-  const user = store.users[String(email || '').trim().toLowerCase()];
-  if (!user) throw new DataError('not-found', 'auth.err.noLocalAccount');
-  user.salt = newSalt();
-  user.passwordHash = await hashPassword(newPassword, user.salt);
-  delete user.legacyHash;
-  await storage.set(STORAGE_KEYS.localStore, store);
-}*/
 async function sha256Hex(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');

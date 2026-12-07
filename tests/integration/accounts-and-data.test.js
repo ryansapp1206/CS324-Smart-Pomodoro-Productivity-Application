@@ -5,11 +5,13 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { storage, STORAGE_KEYS } from '../../src/core/storage.js';
 import * as backend from '../../src/data/local-backend.js';
+import { captureEmails, codeFromEmail } from '../helpers/emails.js';
 
 async function clearStore() {
   await storage.remove(STORAGE_KEYS.auth);
   await storage.remove(STORAGE_KEYS.localStore);
   await storage.remove(STORAGE_KEYS.legacyMockCloud);
+  await storage.remove(STORAGE_KEYS.passwordReset);
 }
 
 beforeEach(clearStore);
@@ -30,13 +32,19 @@ test('IT-01 register, save data, sign out and sign in restores the same account'
 });
 
 test('IT-02 password reset rejects the old password and accepts the replacement', async () => {
-  await backend.signUp('reset@example.com', 'password123', 'Reset');
-  await backend.signOut();
-  await backend.resetPassword('reset@example.com');
-  await backend.confirmPasswordReset('reset@example.com', 'new-password-456');
+  const emails = captureEmails();
+  try {
+    await backend.signUp('reset@example.com', 'password123', 'Reset');
+    await backend.signOut();
+    await backend.resetPassword('reset@example.com');
+    assert.equal(emails.sent.length, 1);
+    await backend.confirmPasswordReset(codeFromEmail(emails.sent[0]), 'new-password-456');
 
-  await assert.rejects(backend.signIn('reset@example.com', 'password123'), { code: 'invalid-credentials' });
-  assert.equal((await backend.signIn('reset@example.com', 'new-password-456')).displayName, 'Reset');
+    await assert.rejects(backend.signIn('reset@example.com', 'password123'), { code: 'invalid-credentials' });
+    assert.equal((await backend.signIn('reset@example.com', 'new-password-456')).displayName, 'Reset');
+  } finally {
+    emails.restore();
+  }
 });
 
 test('IT-03 invalid registration and unauthenticated data access are rejected', async () => {
