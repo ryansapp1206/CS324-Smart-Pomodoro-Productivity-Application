@@ -11,7 +11,7 @@
 
 export const BASE_COPY = {
   // ---- App ----
-  'app.name': 'Pomodoro',
+  'app.name': 'RAModoro',
   'app.tagline': 'Focus in short sprints. Rest on purpose.',
   // ---- Timer modes ----
   'mode.focus': 'Focus',
@@ -28,8 +28,7 @@ export const BASE_COPY = {
   'tab.nav': 'Main',
   'tab.shop': 'Shop',
   // ---- Accounts: log in, register, password reset ----
-  'auth.login.title': 'Welcome',
-  'auth.login.sub': 'Log in or create an account to get started.',
+  'auth.login.title': 'Welcome to {app}',
   'auth.email': 'Email',
   'auth.password': 'Password',
   'auth.displayName': 'Display name',
@@ -420,8 +419,8 @@ export const BASE_COPY = {
   'sync.sentNone': 'No paired devices to sync with.',
   'sync.sendFailed': 'Couldn’t reach {n} device(s). They sync when they’re back on the network.',
   'sync.nearby': 'Nearby devices',
-  'sync.nearbySub': 'Pomodoro on your local network. Select one to pair with it.',
-  'sync.nearbyNone': 'No other devices found yet. Open Pomodoro on the other device and make sure its sync service is running.',
+  'sync.nearbySub': 'RAModoro on your local network. Select one to pair with it.',
+  'sync.nearbyNone': 'No other devices found yet. Open RAModoro on the other device and make sure its sync service is running.',
   'sync.nearbyOffline': 'Start the sync service to look for devices.',
   'sync.nearbyOn': 'on {host}',
   'sync.nearbySameComputer': 'this computer',
@@ -429,7 +428,7 @@ export const BASE_COPY = {
   'sync.idle': 'Idle',
   'sync.pairWith': 'Pair with {name}',
   'sync.alreadyPaired': 'Paired',
-  'sync.emptyComputer': '{name} ({address}) is running sync, but Pomodoro isn’t connected there yet. Open Pomodoro on it.',
+  'sync.emptyComputer': '{name} ({address}) is running sync, but RAModoro isn’t connected there yet. Open RAModoro on it.',
   'sync.addTitle': 'Add a device by address',
   'sync.addSub': 'If a device doesn’t appear, enter the address shown on it (Devices → Troubleshooting), like 192.168.1.20.',
   'sync.addLabel': 'IP address',
@@ -460,7 +459,7 @@ export const BASE_COPY = {
   'sync.err.generic': 'Something went wrong ({code}). Try again.',
   'sync.pair.title': 'Pairing',
   'sync.pair.requested': 'Asking {name} to pair…',
-  'sync.pair.requestedSub': 'Open Pomodoro on {name}: a 6-digit code appears there.',
+  'sync.pair.requestedSub': 'Open RAModoro on {name}: a 6-digit code appears there.',
   'sync.pair.enterCode': 'Enter the code shown on {name}',
   'sync.pair.enterCodeSub': 'This proves both devices are yours. No data is shared until the code matches and {name} accepts.',
   'sync.pair.codeLabel': '6-digit code',
@@ -488,7 +487,7 @@ export const BASE_COPY = {
   'sync.pair.reason.expired': 'The pairing took too long. Start again.',
   'sync.pair.reason.failed': 'Couldn’t reach {name}.',
   'sync.pair.notifTitle': 'Pairing request',
-  'sync.pair.notifBody': '{name} wants to sync with you. Open Pomodoro to see the code.',
+  'sync.pair.notifBody': '{name} wants to sync with you. Open RAModoro to see the code.',
   'sync.pair.banner': '{name} wants to pair with this device.',
   'sync.pair.view': 'View',
   'sync.devicesButton': 'Devices',

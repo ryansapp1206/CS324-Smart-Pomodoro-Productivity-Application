@@ -90,8 +90,8 @@ function loginScreen(app) {
   const notice = app.ui.notice ? banner('success', 'check', app.ui.notice) : '';
   return `
     <form data-form="login" novalidate>
-      <h1>${t('auth.login.title')}</h1>
-      <p class="auth-sub">${t('auth.login.sub')}</p>
+      <h1>${t('auth.login.title', { app: t('app.name') })}</h1>
+      <p class="auth-sub">${t('app.tagline')}</p>
       ${notice}
       ${formErrorBanner(app)}
       ${authField(app, 'auth.email', 'email', 'email', { autocomplete: 'username' })}
@@ -181,8 +181,6 @@ export function renderAuthScreens(app) {
     <div class="auth">
       <div class="auth-brand">
         ${TOMATO_LOGO}
-        <div class="auth-name">${t('app.name')}</div>
-        <div class="auth-tag">${t('app.tagline')}</div>
         ${decoration('header-accent')}
       </div>
       ${screen(app)}

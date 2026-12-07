@@ -50,7 +50,7 @@ function showExtensionNotification(tag, title, message) {
     .catch((error) => console.warn('[notify] could not show notification', error));
 }
 
-/** "24:13 · Focus · Pomodoro" while a session runs, the app name otherwise (both from the theme's text). */
+/** "24:13 · Focus · RAModoro" while a session runs, the app name otherwise (both from the theme's text). */
 export function updateTabTitle(timer, settings) {
   if (typeof document === 'undefined') return;
   const appName = plainText(t('app.name'));

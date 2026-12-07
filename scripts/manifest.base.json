@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Pomodoro",
-  "short_name": "Pomodoro",
+  "name": "RAModoro",
+  "short_name": "RAModoro",
   "version": "1.0.0",
   "description": "A Pomodoro focus timer with tasks, stats, rewards, themes and reminders, synced between your devices over your local network.",
   "icons": {
@@ -9,7 +9,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Pomodoro",
+    "default_title": "RAModoro",
     "default_popup": "index.html?popup",
     "default_icon": {
       "32": "icons/icon32.png",
