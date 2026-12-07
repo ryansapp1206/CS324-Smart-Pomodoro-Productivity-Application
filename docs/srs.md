@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 ## 1. Introduction
-The Smart Pomodoro Productivity Application is a web-based, local-first tool designed to help users manage tasks and maintain focus using the Pomodoro technique.
+RAModoro (Smart Pomodoro Productivity Application) is a web-based, local-first tool designed to help users manage tasks and maintain focus using the Pomodoro technique.
 
 ## 2. Functional Requirements
 

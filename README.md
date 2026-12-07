@@ -1,4 +1,4 @@
-# Smart Pomodoro Productivity Application
+# RAModoro: Smart Pomodoro Productivity Application
 
 A local-first, privacy-focused productivity tool combining the Pomodoro Technique with task management, cross-device LAN synchronization, and gamified progress tracking. Developed as a team project for CS 324.
 

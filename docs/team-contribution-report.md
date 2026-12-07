@@ -1,6 +1,6 @@
 # Team Contribution Report
 
-**Project:** Smart Pomodoro Productivity Application  
+**Project:** RAModoro: Smart Pomodoro Productivity Application  
 **Course:** CS 324  
 **Date:** December 5, 2026  
 

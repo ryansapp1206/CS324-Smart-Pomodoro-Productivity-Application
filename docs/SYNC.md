@@ -1,6 +1,6 @@
 # Syncing between devices on your local network
 
-Pomodoro keeps your account on each device and syncs it directly between your own devices over your home or office network. Nothing goes to a server on the internet.
+RAModoro keeps your account on each device and syncs it directly between your own devices over your home or office network. Nothing goes to a server on the internet.
 
 ## Set it up
 
@@ -17,12 +17,12 @@ On **each** device:
    ```
    node pomodoro-sync.mjs firewall --apply
    ```
-3. Open Pomodoro, log in, and go to **Settings → Devices and pairing**.
+3. Open RAModoro, log in, and go to **Settings → Devices and pairing**.
 
 Then pair:
 
 1. On one device, under **Nearby devices**, select the other device.
-2. The other device shows a **6-digit code** and the account asking (a notification appears if Pomodoro is closed there).
+2. The other device shows a **6-digit code** and the account asking (a notification appears if RAModoro is closed there).
 3. Type the code on the first device, and press **Accept** on the other one.
 
 Both devices then sync. With **Sync automatically** on (Settings, or the Devices screen), changes are sent within about 30 seconds while the extension is installed, or while the website is open. **Sync now** in the header menu sends them straight away.
@@ -55,7 +55,7 @@ Every device must use the same port (47821 by default). To change it, start ever
 - **Nothing is shared before both sides confirm.** Before pairing, the only things sent are public keys, random numbers, and the requesting account's name and email, so the other device can show who's asking. Data moves only after the code typed on one device matches the code shown on the other, **and** that device's user pressed Accept.
 - **The code can't be faked.** The devices agree on a key with ECDH (P-256). The device that starts first sends only a commitment (a hash) to its key, and reveals the key after it has received the other side's. The 6-digit code comes from both keys, so someone in the middle can't choose keys that give the same code. They get one guess in a million, and three wrong tries end the pairing. Pairing requests expire after 5 minutes.
 - **Everything after pairing is encrypted.** Every message is encrypted and authenticated with AES-256-GCM using the pair's own key, which comes from HKDF. Each message is bound to who sent it and who it's for, and anything that doesn't decrypt is dropped. The sync service only ever passes encrypted messages along.
-- **The service only answers this computer.** Its app API (`/api/…`) refuses other computers. It also refuses web pages other than the Pomodoro extension, `localhost`, and the Pomodoro website (add more with `--allow-origin`). It checks the `Host` header against DNS rebinding. Each app has a secret token for its own inbox.
+- **The service only answers this computer.** Its app API (`/api/…`) refuses other computers. It also refuses web pages other than the RAModoro extension, `localhost`, and the RAModoro website (add more with `--allow-origin`). It checks the `Host` header against DNS rebinding. Each app has a secret token for its own inbox.
 - Data is only exchanged with devices paired to the account that's signed in. **Unpair** removes the key on both devices.
 
 ## How merging works

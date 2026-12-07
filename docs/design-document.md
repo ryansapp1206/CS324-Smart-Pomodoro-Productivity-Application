@@ -1,7 +1,7 @@
 # Design Document
 
 ## System Architecture
-The Smart Pomodoro Productivity Application follows a **local-first, peer-to-peer** architecture. It is designed to work as a standalone web application or browser extension without a centralized server.
+RAModoro (Smart Pomodoro Productivity Application) follows a **local-first, peer-to-peer** architecture. It is designed to work as a standalone web application or browser extension without a centralized server.
 
 ### Architecture Diagram (Description)
 - **UI Layer (Vanilla JS/HTML/CSS)**: Renders screens and handles user interactions.
