@@ -119,6 +119,12 @@ export const BASE_COPY = {
   'timer.switch.body': 'This ends your current session, and it won’t be counted.',
   'timer.switch.yes': 'Switch',
   'timer.label': '{time} left in {mode}',
+  'timer.editTimes': 'Edit times',
+  'timer.editClock': '{time} in {mode}. Edit times',
+  // ---- Edit times pop-up ----
+  'times.title': 'Timer lengths',
+  'times.note': 'A session that’s already running keeps its current length.',
+  'times.saved': 'Timer lengths saved.',
   // ---- Task picker ----
   'picker.title': 'Pick a task to focus on',
   'picker.none': 'No task',

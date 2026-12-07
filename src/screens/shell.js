@@ -18,6 +18,7 @@ import { devicesScreen, pairingRequestBanner, syncErrorText } from './devices.js
 import { runSync } from '../app/sync-client.js';
 import { taskFormSheet } from './task-form.js';
 import { taskPickerDialog } from './task-picker.js';
+import { editTimesDialog } from './edit-times.js';
 import { unsavedSettingsBar } from './settings.js';
 
 /* ------------------------------ Header ------------------------------ */
@@ -195,6 +196,7 @@ export function renderSignedIn(app) {
   let overlay = '';
   if (app.ui.openModal === 'taskForm') overlay = taskFormSheet(app);
   if (app.ui.openModal === 'taskPicker') overlay = taskPickerDialog(app);
+  if (app.ui.openModal === 'editTimes') overlay = editTimesDialog(app);
 
   return `
     <div class="app">

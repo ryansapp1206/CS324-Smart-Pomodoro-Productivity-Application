@@ -122,6 +122,61 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.spacer-btn {
-  width: 84px;
+.time-btn {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+/* Placed over the ring, so the clock doesn't move when a session starts and the link goes away. */
+.edit-times-link {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.edit-times-link:hover {
+  text-decoration: underline;
+}
+.edit-times-link svg.i {
+  width: 13px;
+  height: 13px;
+}
+.edit-times {
+  text-align: left;
+}
+/* The − and + buttons replace the browser's own arrows. */
+.edit-times .num {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.edit-times .num::-webkit-inner-spin-button {
+  display: none;
+}
+.edit-times .icon-btn {
+  border: 1px solid var(--border-strong);
+}
+.edit-times .hint {
+  margin-top: 8px;
+}
+/* Touch screens have no space bar. */
+@media (hover: none) {
+  .timer-hint {
+    display: none;
+  }
 }

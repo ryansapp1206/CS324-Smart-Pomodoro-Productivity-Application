@@ -34,7 +34,7 @@ const THEME_SWATCH_TOKENS = ['bg', 'surface', 'mode-focus', 'mode-short', 'mode-
  * The error element is always present (hidden when empty) so typing can
  * update it in place without a redraw (see refreshSettingsFeedback).
  */
-function durationRow(app, key, errors) {
+export function durationRow(app, key, errors) {
   const id = `app-duration-${key}`;
   const [min, max] = DURATION_LIMITS[key];
   const label = t(DURATION_LABEL_KEYS[key]);
@@ -303,6 +303,9 @@ function refreshSettingsFeedback(app) {
       errorSlot.hidden = true;
     }
   }
+  // The Edit times pop-up has its own Save button.
+  const saveTimes = app.screenHost.querySelector('[data-save-times]');
+  if (saveTimes) saveTimes.disabled = Object.keys(errors).length > 0;
   const bar = app.screenHost.querySelector('[data-settings-bar]');
   if (bar) bar.outerHTML = unsavedSettingsBar(app);
 }

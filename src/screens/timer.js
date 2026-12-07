@@ -46,6 +46,18 @@ export function timerScreen(app) {
       ${icon('chevronDown')}
     </button>`;
 
+  // With no session in progress, the clock and the link under it open the Edit times pop-up.
+  const isIdle = timer.status === 'idle';
+  const timeText = formatClock(remaining);
+  const clock = isIdle
+    ? `<button type="button" class="time time-btn" data-time data-action="openEditTimes" data-focus-id="openEditTimes:clock"
+          aria-haspopup="dialog" aria-label="${t('timer.editClock', { time: timeText, mode: t('mode.' + mode) })}">${timeText}</button>`
+    : `<div class="time" data-time role="timer"
+          aria-label="${t('timer.label', { time: timeText, mode: t('mode.' + mode) })}">${timeText}</div>`;
+  const editTimesLink = isIdle
+    ? actionButton('openEditTimes', t('timer.editTimes'), { className: 'edit-times-link', icon: 'edit', attributes: 'aria-haspopup="dialog"' })
+    : '';
+
   return `
     <div class="seg seg-modes" role="group" aria-label="${t('timer.modes')}">${modeSelector}</div>
 
@@ -57,14 +69,14 @@ export function timerScreen(app) {
           stroke-dasharray="${RING_CIRCUMFERENCE}" stroke-dashoffset="${RING_CIRCUMFERENCE * (remaining / total)}"/>
       </svg>
       <div class="ring-center">
-        <div class="time" data-time role="timer"
-          aria-label="${t('timer.label', { time: formatClock(remaining), mode: t('mode.' + mode) })}">${formatClock(remaining)}</div>
+        ${clock}
         <div class="mode-label">
           ${t('mode.' + mode)}${timer.status === 'paused' ? ' · ' + t('timer.paused') : ''}
         </div>
         ${modeSubtitle ? `<div class="mode-sub">${modeSubtitle}</div>` : ''}
       </div>
       ${decoration('timer-overlay')}
+      ${editTimesLink}
     </div>
 
     <div class="cycle">
@@ -74,22 +86,18 @@ export function timerScreen(app) {
 
     ${taskChip}
     <div class="controls-row">${timerControls(app)}</div>
-    <p class="hint center" style="margin-top:10px">${t('timer.hint')}</p>`;
+    <p class="hint center timer-hint" style="margin-top:10px">${t('timer.hint')}</p>`;
 }
 
-/** Idle: Start (+ disabled Reset). Running: Stop · Pause · Reset. Paused: Stop · Resume · Reset. */
+/** Idle: Start. Running: Stop · Pause · Reset. Paused: Stop · Resume · Reset. */
 function timerControls(app) {
   const timer = app.timer;
-  const reset = (disabled) => actionButton('resetTimer', t('timer.reset'), { className: 'btn btn-pill', icon: 'reset', disabled });
 
   if (timer.status === 'idle') {
     let startLabel = t('timer.start');
     if (timer.mode !== 'focus') startLabel = t('timer.startBreak');
     else if (timer.justFinishedBreak) startLabel = t('timer.startFocus');
-    return `
-      <span class="spacer-btn"></span>
-      ${actionButton('startTimer', startLabel, { className: 'btn btn-mode btn-lg', icon: 'play' })}
-      ${reset(true)}`;
+    return actionButton('startTimer', startLabel, { className: 'btn btn-mode btn-lg', icon: 'play' });
   }
 
   const stop = actionButton('stopTimer', t('timer.stop'), { className: 'btn btn-pill', icon: 'stop' });
@@ -97,7 +105,8 @@ function timerControls(app) {
     timer.status === 'running'
       ? actionButton('pauseTimer', t('timer.pause'), { className: 'btn btn-mode btn-lg', icon: 'pause' })
       : actionButton('resumeTimer', t('timer.resume'), { className: 'btn btn-mode btn-lg', icon: 'play' });
-  return `${stop}${pauseOrResume}${reset(false)}`;
+  const reset = actionButton('resetTimer', t('timer.reset'), { className: 'btn btn-pill', icon: 'reset' });
+  return `${stop}${pauseOrResume}${reset}`;
 }
 
 // Button handlers. Each sends a command to the timer service and says where focus
