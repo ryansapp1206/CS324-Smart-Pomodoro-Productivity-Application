@@ -1,4 +1,4 @@
-/* MLG: black and neon green, with full-screen meme animations.
+/* MLG: black and neon green, with meme animations over the app.
    The .webp files are green screen clips made by others, with the green removed. */
 
 import { SHARED_TOKENS } from '../../../shared.js';
@@ -7,7 +7,7 @@ const clip = (name) => new URL(`./${name}.webp`, import.meta.url).href;
 
 const boom = (startAt = 0) => ({ src: clip('boom'), startAt, duration: 3000 });
 const money = (startAt = 0) => ({ src: clip('money'), startAt, duration: 4000 });
-const omg = (startAt) => ({ src: clip('omg'), startAt, duration: 3000 });
+const omg = (startAt) => ({ src: clip('omg'), startAt, duration: 3000, fit: 'tile' });
 const ohhh = (startAt = 0) => ({ src: clip('ohhh'), startAt, duration: 2600 });
 
 // The gun goes off 450 ms into the quickscope clip. The hitmarker in sounds/mlg/montage.mp3 is at the same moment.
@@ -85,7 +85,7 @@ export default {
   /** This theme's animations and sounds go together, so it overrides the equipped sound pack. */
   soundPack: 'mlg',
 
-  /** Full-screen animations (src/app/effects.js). `shakeAt` shakes the app at those moments (ms). */
+  /** Animations (src/app/effects.js). `shakeAt` shakes the app at those moments (ms). */
   effects: {
     sessionEnd: { clips: [boom()], shakeAt: [0] },
     setComplete: { clips: montage, shakeAt: [SHOT_AT] },

@@ -1,11 +1,13 @@
 /* =====================================================================
-   FULL-SCREEN THEME EFFECTS
+   THEME EFFECTS
    Plays a theme's `effects` (transparent animated .webp clips) over the
-   whole page. Clicks pass through, and any click or Escape ends the effect
+   app, inside its frame. Clicks pass through, and any click or Escape ends the effect
    and its sound. Nothing plays when Reduce motion is on (in the app or the
    system). If the tab is in the background, a session-end effect waits
    until you come back, then plays again with its sound.
-   effects: { event: { clips: [{ src, startAt?, duration }], shakeAt?: [ms] } }
+   effects: { event: { clips: [{ src, startAt?, duration, fit? }], shakeAt?: [ms] } }
+   fit: how a wide clip fills the tall frame. Default: zoomed in to cover it,
+        'tile': full width, repeated down the frame.
    ===================================================================== */
 
 import { activeTheme } from '../core/theme-engine.js';
@@ -81,17 +83,17 @@ export async function playEffect(event) {
 
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
-  document.body.appendChild(root);
+  document.getElementById('app').appendChild(root);
   effect.clips.forEach((clip, index) => {
-    const image = document.createElement('img');
-    image.alt = '';
+    const image = document.createElement('div');
+    image.className = clip.fit === 'tile' ? 'effect-clip tile' : 'effect-clip';
     image.style.zIndex = index;
     root.appendChild(image);
     later(() => {
       // A new address each time makes the animation start from its first frame.
       const url = URL.createObjectURL(blobs[index]);
       urls.push(url);
-      image.src = url;
+      image.style.backgroundImage = `url("${url}")`;
     }, clip.startAt || 0);
     later(() => image.remove(), (clip.startAt || 0) + clip.duration);
   });
