@@ -6,11 +6,13 @@ import * as backend from '../../src/data/local-backend.js';
 import * as rules from '../../src/timer/rules.js';
 import { DEFAULT_SETTINGS } from '../../src/data/model.js';
 import { calculateStreaks, calculateProgress, unlockedAchievementIds, balanceOf } from '../../src/shop/progress.js';
+import { captureEmails, codeFromEmail } from '../helpers/emails.js';
 
 async function clearStore() {
   await storage.remove(STORAGE_KEYS.auth);
   await storage.remove(STORAGE_KEYS.localStore);
   await storage.remove(STORAGE_KEYS.legacyMockCloud);
+  await storage.remove(STORAGE_KEYS.passwordReset);
 }
 
 beforeEach(clearStore);
@@ -184,9 +186,15 @@ test('SYST-08: Password Reset Flow', async () => {
   // Sign out
   await backend.signOut();
 
-  // Reset password (simulate "forgot password" flow)
-  await backend.resetPassword('syst08@example.com');
-  await backend.confirmPasswordReset('syst08@example.com', 'newPassword456');
+  // Reset password with the code from the emailed link (EmailJS is stubbed, nothing is sent)
+  const emails = captureEmails();
+  try {
+    await backend.resetPassword('syst08@example.com');
+    assert.equal(emails.sent.length, 1);
+    await backend.confirmPasswordReset(codeFromEmail(emails.sent[0]), 'newPassword456');
+  } finally {
+    emails.restore();
+  }
 
   // Sign in with new password
   await backend.signIn('syst08@example.com', 'newPassword456');
