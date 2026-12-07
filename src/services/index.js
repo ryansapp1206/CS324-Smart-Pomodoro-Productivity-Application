@@ -21,6 +21,8 @@ import { ext, IS_EXTENSION } from '../core/platform.js';
 import * as timerService from './timer-service.js';
 import * as sessionQueue from './session-queue.js';
 import { checkDeadlines, scheduleDailyReminder, scheduleDeadlineChecks, stopReminders } from './reminders.js';
+import { setOutputLevel } from '../audio/player.js';
+import { loadSettings } from './context.js';
 import { scheduler } from '../core/scheduler.js';
 import { SYNC_COMMANDS } from '../sync/engine.js';
 
@@ -93,8 +95,13 @@ function startCore() {
   scheduler.every('syncCheck', SYNC_CHECK_MS);
   SYNC_COMMANDS.tick().catch(() => {});
 
-  // Settings saved: the daily reminder time may have changed.
-  storage.onChange(STORAGE_KEYS.settings, () => scheduleDailyReminder());
+  loadSettings().then(setOutputLevel);
+
+  // Settings saved (here or in another tab): the daily reminder time or the volume may have changed.
+  storage.onChange(STORAGE_KEYS.settings, (settings) => {
+    scheduleDailyReminder();
+    if (settings) loadSettings().then(setOutputLevel);
+  });
 
   // Signed in: start reminders. Logged out: clear everything that belongs to the account.
   storage.onChange(STORAGE_KEYS.auth, async (auth) => {

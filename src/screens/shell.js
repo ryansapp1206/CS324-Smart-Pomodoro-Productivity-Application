@@ -19,6 +19,7 @@ import { runSync } from '../app/sync-client.js';
 import { taskFormSheet } from './task-form.js';
 import { taskPickerDialog } from './task-picker.js';
 import { editTimesDialog } from './edit-times.js';
+import { muteButton } from './volume.js';
 import { unsavedSettingsBar } from './settings.js';
 
 /* ------------------------------ Header ------------------------------ */
@@ -44,7 +45,7 @@ function appHeader(app, { minimal = false } = {}) {
     <header class="hdr">
       ${decoration('header-accent')}
       <div class="logo">${TOMATO_LOGO}<span>${t('app.name')}</span></div>
-      ${minimal ? '' : syncButton}
+      ${minimal ? '' : muteButton(app) + syncButton}
       ${accountButton}
     </header>`;
 }

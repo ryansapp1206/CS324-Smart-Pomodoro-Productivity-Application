@@ -72,14 +72,14 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // A service worker can't play audio, so Chrome plays it in an offscreen page.
 if (typeof AudioContext === 'undefined' && ext.offscreen) {
-  setSoundOutput(async (packId, event, mode) => {
+  setSoundOutput(async (packId, event, mode, volume) => {
     const contexts = await ext.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
     if (contexts.length) {
-      ext.runtime.sendMessage({ target: 'offscreen', type: 'play', packId, event, mode }).catch(() => {});
+      ext.runtime.sendMessage({ target: 'offscreen', type: 'play', packId, event, mode, volume }).catch(() => {});
       return;
     }
     // Not open yet: it plays the sound named in its address once it loads.
-    const query = new URLSearchParams({ packId, event, mode });
+    const query = new URLSearchParams({ packId, event, mode, volume });
     await ext.offscreen
       .createDocument({
         url: `src/extension/offscreen.html?${query}`,
@@ -87,6 +87,13 @@ if (typeof AudioContext === 'undefined' && ext.offscreen) {
         justification: 'Plays the session-end sound while the popup is closed.',
       })
       .catch((error) => console.warn('[sound] offscreen page failed', error));
+  });
+}
+
+// Muted or a new volume: change the sound that's playing there too.
+if (typeof AudioContext === 'undefined' && ext.offscreen) {
+  storage.onChange(STORAGE_KEYS.settings, (settings) => {
+    if (settings) ext.runtime.sendMessage({ target: 'offscreen', type: 'level', alertSound: settings.alertSound, volume: settings.volume }).catch(() => {});
   });
 }
 

@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS = {
   soundPack: DEFAULT_CONTENT.soundPack,
   avatar: DEFAULT_CONTENT.avatar,
   // Additions to the contract (all optional, defaults fill them in):
+  volume: 70, // 0 to 100, for every sound. Muting is alertSound: false.
   accent: DEFAULT_ACCENT, // button color for themes that allow it (ACCENTS in src/content/shared.js)
   mode: DEFAULT_MODE, // 'professional' | 'brainrot': which content ecosystem is active (src/content/)
   sessionAlerts: true,
@@ -83,6 +84,8 @@ export function normalizeSettings(settings = {}) {
     dailyReminder: { ...DEFAULT_SETTINGS.dailyReminder, ...(settings.dailyReminder || {}) },
   };
   merged.accent = findAccent(merged.accent).id;
+  const volume = Number(merged.volume);
+  merged.volume = Number.isFinite(volume) ? Math.min(100, Math.max(0, Math.round(volume))) : DEFAULT_SETTINGS.volume;
   return merged;
 }
 

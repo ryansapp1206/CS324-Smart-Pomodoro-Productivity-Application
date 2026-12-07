@@ -51,7 +51,7 @@ export function attachEventHandlers(app) {
     const handler = ACTIONS[button.dataset.action];
     if (!handler) return console.warn('[actions] no action named', button.dataset.action);
     event.preventDefault();
-    if (button.tagName === 'BUTTON') playSound('click'); // not a click on a dialog's background
+    if (button.tagName === 'BUTTON' && button.dataset.action !== 'toggleMute') playSound('click'); // not a click on a dialog's background
     handler(app, button.dataset.arg, button, event);
   });
 
@@ -62,6 +62,9 @@ export function attachEventHandlers(app) {
   });
   root.addEventListener('change', (event) => {
     if (event.target.tagName === 'SELECT') handleInput(app, event.target);
+    // Sliders update while dragging (input) and save when let go (data-commit).
+    const commit = LIVE_UPDATES[event.target.dataset.commit];
+    if (commit) commit(app, event.target.value, event.target);
   });
 
   root.addEventListener('keydown', (event) => {

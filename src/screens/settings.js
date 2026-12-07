@@ -12,6 +12,7 @@ import { ACCENTS, findAccent } from '../content/shared.js';
 import * as data from '../data/index.js';
 import { DURATION_LIMITS } from '../data/model.js';
 import { equippedId, findShopItem, ownsItem } from '../shop/catalog.js';
+import { playPackEvent, setOutputLevel, stopSound } from '../audio/player.js';
 import { saveChange } from '../app/saving.js';
 import { applyAppearance, shareSettings } from '../app/account.js';
 import {
@@ -109,6 +110,20 @@ function brainrotModeRow(draft) {
     </div>`;
 }
 
+// Volume slider with a Test button, off while Sound is off.
+function volumeRow(draft) {
+  const disabled = draft.alertSound ? '' : 'disabled';
+  return `
+    <div class="vol-row">
+      <div class="dur-line"><label for="set-volume">${t('set.volume')}</label><span class="muted" data-volume-value>${draft.volume}%</span></div>
+      <div class="vol-line">
+        <input type="range" class="range" id="set-volume" min="0" max="100" step="5" value="${draft.volume}" ${disabled}
+          data-live="volume" data-focus-id="settingsDraft.volume">
+        ${actionButton('testVolume', t('set.volumeTest'), { className: 'btn btn-sm', disabled: !draft.alertSound })}
+      </div>
+    </div>`;
+}
+
 // Time picker for the daily reminder, only while that reminder is on.
 function dailyReminderTime(draft) {
   if (!draft.dailyReminder.enabled) return '';
@@ -147,6 +162,7 @@ export function settingsScreen(app) {
     <div class="sec-label">${t('set.notif')}</div>
     <section class="card">
       ${switchRow(app, 'settingsDraft.alertSound', 'set.alertSound', 'set.alertSoundSub')}
+      ${volumeRow(draft)}
       <div class="sw-row">
         <div class="sw-txt">
           <div style="font-weight:600">${t('set.soundPack')}</div>
@@ -273,6 +289,13 @@ export const actions = {
     app.render();
   },
 
+  // Play the equipped pack's session-end sound at the slider's volume.
+  testVolume(app) {
+    setOutputLevel(app.ui.settingsDraft);
+    stopSound();
+    playPackEvent(equippedId(app.settings(), 'sound'), 'sessionEnd');
+  },
+
   // Throw the draft away and undo any preview (theme, accent, mode, motion).
   cancelSettings(app) {
     app.ui.settingsDraft = createSettingsDraft(app.settings());
@@ -313,6 +336,12 @@ function refreshSettingsFeedback(app) {
 // Run while typing or toggling (see data-live in the markup).
 export const liveUpdates = {
   settings: refreshSettingsFeedback,
+  volume(app, value) {
+    app.ui.settingsDraft.volume = Number(value);
+    setOutputLevel(app.ui.settingsDraft); // undone on Cancel
+    app.screenHost.querySelector('[data-volume-value]').textContent = `${value}%`;
+    refreshSettingsFeedback(app);
+  },
   /** Preview the other ecosystem with its equipped (or default) theme. */
   brainrotMode(app, isOn) {
     const draft = app.ui.settingsDraft;

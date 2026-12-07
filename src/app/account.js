@@ -12,6 +12,7 @@ import { createIdleTimer } from '../timer/rules.js';
 import { createUiState } from './state.js';
 import { checkDeadlineBanner } from './deadlines.js';
 import { listenToBackground, showUnseenAlert, startClock } from './timer-client.js';
+import { setOutputLevel } from '../audio/player.js';
 import { preloadEffects } from './effects.js';
 import { listenToSync } from './sync-client.js';
 
@@ -21,6 +22,7 @@ export function applyAppearance(app) {
   setAccent(app.settings().accent);
   applyTheme(app.settings().theme);
   applyReducedMotion(app.settings().reduceMotion);
+  setOutputLevel(app.settings());
   preloadEffects();
 }
 

@@ -13,12 +13,12 @@ import { loadSettings } from './context.js';
 
 let output = (packId, event) => playPackEvent(packId, event);
 
-/** output(packId, event, mode) */
+/** output(packId, event, mode, volume) */
 export function setSoundOutput(play) {
   output = play;
 }
 
 export async function playSound(event) {
   const settings = await loadSettings();
-  if (settings.alertSound) output(settings.soundPack, event, settings.mode);
+  if (settings.alertSound) output(settings.soundPack, event, settings.mode, settings.volume);
 }
