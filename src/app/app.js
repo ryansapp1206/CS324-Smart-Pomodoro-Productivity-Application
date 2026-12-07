@@ -130,17 +130,20 @@ export class App {
     setTimeout(() => (this.announcer.textContent = message), 60);
   }
 
-  /** A short message at the bottom. iconName is from src/core/icons.js. */
-  toast(message, kind = 'info', iconName = '') {
-    const toast = { id: makeId(), message, kind, iconName };
+  /**
+   * A short message at the bottom. iconName is from src/core/icons.js.
+   * action: optional button { name, arg, label }, e.g. Undo. These toasts stay a little longer.
+   */
+  toast(message, kind = 'info', iconName = '', action = null) {
+    const toast = { id: makeId(), message, kind, iconName, action };
     this.toasts.push(toast);
-    // At most 3 on screen; the oldest goes first. Each one removes itself after 4 seconds.
+    // At most 3 on screen; the oldest goes first. Each one removes itself after a few seconds.
     if (this.toasts.length > 3) this.toasts.shift();
     this.renderToasts();
     setTimeout(() => {
       this.toasts = this.toasts.filter((other) => other.id !== toast.id);
       this.renderToasts();
-    }, 4000);
+    }, action ? 8000 : 4000);
   }
 
   // Ids of the achievements unlocked so far.

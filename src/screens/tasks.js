@@ -13,15 +13,13 @@ import { saveChange } from '../app/saving.js';
 import { shareSettings } from '../app/account.js';
 import { sendTimerCommand } from '../app/timer-client.js';
 import { playSound } from '../services/sound.js';
-import { actionButton, segmentButton, sessionCountBadge, taskMeta } from '../ui/components.js';
+import { actionButton, completeTaskButton, segmentButton, sessionCountBadge, taskMeta } from '../ui/components.js';
 import { openTaskForm } from './task-form.js';
 
 /* ------------------------------ Rows ------------------------------ */
 
 /**
- * One open task: checkbox, title, description, details and the "more" menu.
- * The checkbox is a button with role="checkbox" so it works with the app's
- * click actions and still reads as a checkbox to screen readers.
+ * One open task: title, description, details, the Complete button and the "more" menu.
  */
 function openTaskRow(app, task, sessionCount) {
   const isCurrent = app.timer.taskId === task.id;
@@ -38,14 +36,12 @@ function openTaskRow(app, task, sessionCount) {
 
   return `
     <li class="task${isCurrent ? ' is-current' : ''}">
-      <button type="button" class="check" role="checkbox" aria-checked="false"
-        data-action="completeTask" data-arg="${task.id}" data-focus-id="completeTask:${task.id}"
-        aria-label="${t('tasks.markDone', { title: task.title })}"><span class="box">${icon('check')}</span></button>
       <div class="task-main">
         <div class="task-title">${escapeHtml(task.title)}</div>
         ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
         ${taskMeta(task, sessionCount, isCurrent)}
       </div>
+      ${completeTaskButton(task)}
       <div class="menu-wrap">
         ${actionButton('toggleTaskMenu', '', {
           arg: task.id,
@@ -219,24 +215,42 @@ export const actions = {
     });
   },
 
-  // Mark a task done (+ reward toast, sound, any new achievements); unlinks it from the timer.
+  // Mark a task done from the Tasks or Timer tab (+ toast with Undo, sound, any new achievements).
+  // Unlinks it from the timer, which keeps running.
   async completeTask(app, taskId) {
     const task = app.findTask(taskId);
+    if (!task || task.completed) return; // e.g. a double click
+    const wasCurrent = app.timer.taskId === taskId;
     const achievementsBefore = app.achievementIds();
 
     // Move focus to the neighbouring task so keyboard users don't lose their place.
     const openTasks = app.openTasksSorted();
     const index = openTasks.findIndex((candidate) => candidate.id === taskId);
     const neighbour = openTasks[index + 1] || openTasks[index - 1];
-    app.ui.focusAfterRender = neighbour ? 'completeTask:' + neighbour.id : 'newTask:';
+    if (app.ui.tab === 'timer') app.ui.focusAfterRender = 'openTaskPicker:';
+    else app.ui.focusAfterRender = neighbour ? 'completeTask:' + neighbour.id : 'newTask:';
 
     const result = await updateTask(app, task, { completed: true, completedAt: nowIso() });
     if (!result.ok) return;
-    if (app.timer.taskId === taskId) sendTimerCommand(app, 'setTask', null);
+    if (wasCurrent) sendTimerCommand(app, 'setTask', null);
     playSound('smallWin');
     const message = `${t('tasks.doneToast', { title: task.title })} ${t('currency.earned', { n: REWARDS.taskDone })}`;
-    app.toast(message, 'success', 'check');
+    app.toast(message, 'success', 'check', { name: 'undoComplete', arg: `${taskId}:${wasCurrent ? 'current' : ''}`, label: t('tasks.undo') });
     app.celebrateNewAchievements(achievementsBefore);
+  },
+
+  // Undo in the "done" toast. arg = '<task id>:current' if the task was linked to the timer.
+  async undoComplete(app, arg) {
+    const [taskId, wasCurrent] = arg.split(':');
+    app.toasts = app.toasts.filter((toast) => toast.action?.arg !== arg);
+    app.renderToasts();
+    const task = app.findTask(taskId);
+    if (!task || !task.completed) return;
+    const result = await updateTask(app, task, { completed: false, completedAt: null });
+    if (!result.ok) return;
+    // Link it to the timer again, unless another task was picked meanwhile.
+    if (wasCurrent && !app.timer.taskId) sendTimerCommand(app, 'setTask', taskId);
+    app.toast(t('tasks.reopenedToast', { title: task.title }));
   },
 
   // Move a completed task back to the open list.

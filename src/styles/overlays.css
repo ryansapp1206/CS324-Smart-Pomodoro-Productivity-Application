@@ -213,6 +213,17 @@
 .toast .msg {
   flex: 1;
 }
+.toast-action {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .toast .icon-btn {
   color: inherit;
   width: 32px;

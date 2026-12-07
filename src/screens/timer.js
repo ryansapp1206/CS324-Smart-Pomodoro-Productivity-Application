@@ -11,7 +11,7 @@ import { t, decoration } from '../core/theme-engine.js';
 import { SESSIONS_PER_LONG_BREAK } from '../data/model.js';
 import { RING_CIRCUMFERENCE, remainingMs, sendTimerCommand, totalMs } from '../app/timer-client.js';
 import { playSound, requestNotificationPermission } from '../services/index.js';
-import { actionButton, segmentButton } from '../ui/components.js';
+import { actionButton, completeTaskButton, segmentButton } from '../ui/components.js';
 
 /**
  * The Timer tab. Drawn once per render; while running, only the clock text and
@@ -38,11 +38,20 @@ export function timerScreen(app) {
   else if (mode === 'short') cycleText = t('timer.shortInfo', { n: timer.completedInCycle });
   else cycleText = t('timer.longInfo');
 
-  const taskChip = `
-    <button type="button" class="task-chip${currentTask ? ' has' : ''}" data-action="openTaskPicker"
-      data-focus-id="openTaskPicker:" aria-haspopup="dialog">
+  // With a task: its name (opens the task picker) and a Complete button. Without one: a single button that opens the picker.
+  const taskChip = currentTask
+    ? `
+    <div class="task-chip has">
+      <button type="button" class="chip-pick" data-action="openTaskPicker" data-focus-id="openTaskPicker:" aria-haspopup="dialog">
+        ${icon('target')}
+        <span class="chip-txt">${t('timer.working', { title: currentTask.title })}</span>
+      </button>
+      ${completeTaskButton(currentTask)}
+    </div>`
+    : `
+    <button type="button" class="task-chip" data-action="openTaskPicker" data-focus-id="openTaskPicker:" aria-haspopup="dialog">
       ${icon('target')}
-      <span class="chip-txt">${currentTask ? t('timer.working', { title: currentTask.title }) : t('timer.noTask')}</span>
+      <span class="chip-txt">${t('timer.noTask')}</span>
       ${icon('chevronDown')}
     </button>`;
 

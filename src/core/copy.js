@@ -143,6 +143,8 @@ export const BASE_COPY = {
   'tasks.empty': 'Nothing on your list yet. Add a task to focus on.',
   'tasks.emptyDone': 'No completed tasks yet. Finished tasks show up here.',
   'tasks.current': 'Current',
+  'tasks.complete': 'Complete',
+  'tasks.undo': 'Undo',
   'tasks.markDone': 'Mark “{title}” complete',
   'tasks.reopen': 'Reopen',
   'tasks.reopenLabel': 'Reopen “{title}”',
