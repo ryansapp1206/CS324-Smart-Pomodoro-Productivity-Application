@@ -28,8 +28,8 @@ export const BASE_COPY = {
   'tab.nav': 'Main',
   'tab.shop': 'Shop',
   // ---- Accounts: log in, register, password reset ----
-  'auth.login.title': 'Welcome back',
-  'auth.login.sub': 'Log in to pick up where you left off.',
+  'auth.login.title': 'Welcome',
+  'auth.login.sub': 'Log in or create an account to get started.',
   'auth.email': 'Email',
   'auth.password': 'Password',
   'auth.displayName': 'Display name',
