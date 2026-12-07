@@ -26,7 +26,7 @@ const montage = [
 export default {
   id: 'mlg',
   name: 'MLG',
-  description: 'Airhorns, hitmarkers and a full montage every 4 sessions. Has its own sounds. Warning: flashing lights.',
+  description: 'Explosions, money rain and a full montage every 4 sessions. Warning: flashing lights.',
   appearance: 'dark',
   price: 420,
 
@@ -81,9 +81,6 @@ export default {
     'alert.breakDone': 'Respawning…',
     'ach.toast': 'OHHHHH! {name}',
   },
-
-  /** This theme's animations and sounds go together, so it overrides the equipped sound pack. */
-  soundPack: 'mlg',
 
   /** Animations (src/app/effects.js). `shakeAt` shakes the app at those moments (ms). */
   effects: {

@@ -1,4 +1,4 @@
-/* MLG sound pack: recorded audio in ./mlg/. The MLG theme always uses it.
+/* MLG sound pack: recorded audio in ./mlg/. Made to go with the MLG theme.
      sessionEnd:  airhorn
      setComplete: hitmarker, OHHHHH and dubstep in one clip. The hitmarker is
                   timed to the shot in the theme's setComplete animation

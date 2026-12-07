@@ -373,6 +373,8 @@ export const BASE_COPY = {
   'shop.themesSub': 'Change how the whole app looks and talks.',
   'shop.soundsSub': 'Sounds for session and break alerts. They only play when Alert sound is on in Settings.',
   'shop.avatarsSub': 'Pick a profile picture to show next to your name.',
+  'shop.useSounds': 'Use matching sounds',
+  'shop.getSounds': 'Get matching sounds',
   'shop.previewLabel': 'Preview {name}',
   // ---- Production app additions ----
   'auth.err.noLocalAccount': 'There’s no account with that email on this device.',

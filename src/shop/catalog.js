@@ -73,3 +73,8 @@ export function equippedId(settings, kind) {
   const item = findShopItem(kind, id);
   return item && !item.comingSoon ? id : activeEcosystem().defaults[SETTING_FOR_KIND[kind]];
 }
+
+/** The sound pack that goes with a theme, or undefined. */
+export function matchingSound(themeId) {
+  return findShopItem('sound', activeEcosystem().matchingSounds?.[themeId]);
+}
