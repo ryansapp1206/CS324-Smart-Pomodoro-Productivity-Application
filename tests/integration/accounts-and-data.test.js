@@ -50,7 +50,7 @@ test('IT-02 password reset rejects the old password and accepts the replacement'
 test('IT-03 invalid registration and unauthenticated data access are rejected', async () => {
   await assert.rejects(backend.signUp('not-an-email', 'password123', 'Name'), { code: 'invalid-email' });
   await assert.rejects(backend.getTasks(), { code: 'signed-out' });
-  await assert.rejects(backend.resetPassword('unknown@example.com'), { code: 'not-found' });
+  await assert.rejects(backend.resetPassword('not-an-email'), { code: 'invalid-email' });
 });
 
 test('IT-04 separate accounts cannot see each other’s saved tasks', async () => {
