@@ -70,12 +70,12 @@ npm test
 
 ---
 
-## 🤖 AI Use Statement
+## AI Use Statement
 Claude Code (an AI assistant by Anthropic) was used during development to assist with drafting test scenarios, refactoring backend data models, generating documentation templates, and verifying code quality and accessibility standards.
 
 ---
 
-## 📄 Documentation Links
+## Documentation Links
 All required project documentation can be found in the `/docs` directory:
 - [Software Requirements Specification (SRS)](docs/srs.md)
 - [Design Document](docs/design-document.md)
