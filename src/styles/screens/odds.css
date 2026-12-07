@@ -247,7 +247,7 @@
 }
 .odds-edge {
   position: absolute;
-  inset: 0.5px;
+  inset: 2px; /* inside the ridged outline of the faces */
   border-radius: 50%;
   background: repeating-linear-gradient(90deg, var(--odds-silver-dark) 0 1.5px, var(--odds-silver) 1.5px 3px);
 }
