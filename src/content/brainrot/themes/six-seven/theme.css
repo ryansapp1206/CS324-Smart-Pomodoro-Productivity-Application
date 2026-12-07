@@ -1,5 +1,23 @@
 /* 6-7 theme-only styles. Every rule is scoped to this theme. */
 
+/* Celebration: bouncy confetti numbers. */
+[data-theme="six-seven"] .deco-celebration {
+  display: flex;
+  gap: 8px;
+  font-size: 32px;
+  font-weight: 900;
+}
+[data-theme="six-seven"] .deco-celebration .six { color: #c2410c; animation: six-bounce 0.6s ease-in-out infinite alternate; }
+[data-theme="six-seven"] .deco-celebration .seven { color: #6d3df0; animation: seven-bounce 0.6s ease-in-out infinite alternate-reverse; }
+@keyframes six-bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes seven-bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+[data-reduce-motion="true"][data-theme="six-seven"] .deco-celebration .six,
+[data-reduce-motion="true"][data-theme="six-seven"] .deco-celebration .seven,
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="six-seven"] .deco-celebration .six,
+  [data-theme="six-seven"] .deco-celebration .seven { animation: none; }
+}
+
 /* Orange-to-violet logo. Both colors pass AA on the cream header. */
 [data-theme="six-seven"] .logo span {
   background: linear-gradient(90deg, #c2410c, #6d3df0);

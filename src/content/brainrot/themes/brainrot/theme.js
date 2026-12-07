@@ -52,6 +52,11 @@ export default {
     'shadow-md': '0 10px 28px rgba(28,25,23,.16)',
   },
 
+  // Celebration: purple glowing card on focus-complete (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
+
   // Theme-only CSS, scoped under [data-theme="brainrot"].
   stylesheet: new URL('./theme.css', import.meta.url).href,
 };

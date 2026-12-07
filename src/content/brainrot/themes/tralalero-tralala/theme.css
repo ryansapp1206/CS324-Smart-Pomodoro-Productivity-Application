@@ -1,5 +1,22 @@
 /* Tralalero Tralala theme-only styles. Every rule is scoped to this theme. */
 
+/* Celebration: gentle wave animation. */
+[data-theme="tralalero-tralala"] .deco-celebration {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #0277bd, #00838f);
+  border-radius: 50% 50% 50% 10%;
+  animation: trala-wave 2s ease-in-out infinite alternate;
+}
+@keyframes trala-wave {
+  from { border-radius: 50% 50% 50% 10%; transform: rotate(0deg); }
+  to { border-radius: 40% 60% 40% 20%; transform: rotate(10deg); }
+}
+[data-reduce-motion="true"][data-theme="tralalero-tralala"] .deco-celebration,
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="tralalero-tralala"] .deco-celebration { animation: none; }
+}
+
 /* Ocean gradient logo. */
 [data-theme="tralalero-tralala"] .logo span {
   background: linear-gradient(90deg, #01659a, #00697a);

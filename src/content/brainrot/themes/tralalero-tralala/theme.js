@@ -55,7 +55,10 @@ export default {
   copy: {
     'app.tagline': 'Dive deep. Stay locked in.',
   },
-  decorations: {},
+  // Celebration: wave animation (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="tralalero-tralala"].
   stylesheet: new URL('./theme.css', import.meta.url).href,

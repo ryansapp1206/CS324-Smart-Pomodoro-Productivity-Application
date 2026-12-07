@@ -56,7 +56,10 @@ export default {
     'app.tagline': 'The pack sleeps. You hunt.',
     'mode.long': 'Moonlight Break',
   },
-  decorations: {},
+  // Celebration: moon pulse (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="alpha-wolf"].
   stylesheet: new URL('./theme.css', import.meta.url).href,

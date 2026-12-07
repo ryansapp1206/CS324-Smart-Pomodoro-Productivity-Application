@@ -55,7 +55,10 @@ export default {
   copy: {
     'app.tagline': 'Lock in. Level up. Out-focus everyone.',
   },
-  decorations: {},
+  // Celebration: sharp red slashes (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="mogger"].
   stylesheet: new URL('./theme.css', import.meta.url).href,
