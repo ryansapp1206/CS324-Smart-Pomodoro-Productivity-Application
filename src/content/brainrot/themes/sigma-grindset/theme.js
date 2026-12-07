@@ -54,6 +54,10 @@ export default {
 
   copy: {
     'app.tagline': 'Rise and grind. Zero excuses.',
+    'mode.sub.focus': 'Grindset mode',
+    'timer.notCounted': 'Session not counted. Sigmas don’t quit.',
+    'tasks.doneToast': '“{title}” handled. Zero excuses.',
+    'alert.focusDoneLong': 'Four in a row. They sleep, you grind.',
     'alert.breakDone': 'Rest is over. Back to the grind.',
   },
   decorations: {},

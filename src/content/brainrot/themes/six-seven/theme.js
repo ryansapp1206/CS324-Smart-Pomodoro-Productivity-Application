@@ -54,6 +54,9 @@ export default {
 
   copy: {
     'app.tagline': 'Six. Seven. Lock in.',
+    'alert.focusDone': 'SIX SEVENNNN',
+    'alert.focusDoneLong': 'SIX SEVEN! SIX SEVEN! SIX SEVEN! SIX SEVEN!',
+    'timer.notCounted': 'Session not counted. That was a four, maybe a five.',
   },
   // Celebration: bouncy confetti numbers (decorated in theme.css).
   decorations: {
