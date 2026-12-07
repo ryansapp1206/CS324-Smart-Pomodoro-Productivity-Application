@@ -14,6 +14,7 @@ import * as timer from './timer.js';
 import * as taskPicker from './task-picker.js';
 import * as editTimes from './edit-times.js';
 import * as volume from './volume.js';
+import * as odds from './odds.js';
 import * as tasks from './tasks.js';
 import * as taskForm from './task-form.js';
 import * as stats from './stats.js';
@@ -23,7 +24,7 @@ import * as profile from './profile.js';
 import * as devices from './devices.js';
 import * as confirm from '../ui/confirm-dialog.js';
 
-const MODULES = { auth, shell, timer, taskPicker, editTimes, volume, tasks, taskForm, stats, shop, settings, profile, devices, confirm };
+const MODULES = { auth, shell, timer, taskPicker, editTimes, volume, odds, tasks, taskForm, stats, shop, settings, profile, devices, confirm };
 
 // Merge one kind of handler (`actions`, `forms` or `liveUpdates`) from every screen into one lookup table.
 function collect(field) {

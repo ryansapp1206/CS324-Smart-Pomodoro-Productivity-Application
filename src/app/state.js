@@ -22,7 +22,9 @@ export function createUiState() {
     shopCategory: 'theme', // theme | sound | avatar
     openMenuTaskId: null,
     openPopover: null, // sync | avatar
-    openModal: null, // taskForm | taskPicker | editTimes
+    openModal: null, // taskForm | taskPicker | editTimes | odds
+    odds: null, // the easter egg game being played (src/screens/odds.js)
+    oddsPoppedAt: 0, // when the header's loose letter popped off (0 = still on)
     confirmDialog: null,
     taskForm: null,
     settingsDraft: null,

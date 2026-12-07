@@ -1,0 +1,417 @@
+/* ===================================================================
+   EASTER EGG: the loose "o", coin flip, roulette, blackjack
+   Layout and text use theme tokens. The coin, wheel, cards and confetti
+   are drawn objects (like the tomato logo), so they keep their own colors.
+   Animations only say where things start: the end position is the normal
+   style, so everything still lands correctly with Reduce motion on.
+   =================================================================== */
+
+.odds-title,
+.odds {
+  --odds-silver: #b9c0c9;
+  --odds-silver-light: #f1f4f7;
+  --odds-silver-dark: #7d8590;
+  --odds-red: #c62f2f;
+  --odds-black: #1d1d21;
+  --odds-green: #1c8a4b;
+  --odds-gold: #e2b33c;
+}
+
+/* ---- Header: the letter and what replaces it ---- */
+.odds-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.odds-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+/* A bigger area to click than one small letter. */
+.odds-slot::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 26px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+}
+/* Mostly the normal text color with some silver in it, and a glint that passes now and then. */
+.odds-letter {
+  --tint: color-mix(in srgb, var(--text) 55%, var(--odds-silver-dark));
+  background: linear-gradient(110deg, var(--tint) 42%, var(--odds-silver) 50%, var(--tint) 58%) 50% 0 / 400% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: odds-glint 6s linear infinite;
+}
+@keyframes odds-glint {
+  0%,
+  70% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+.odds-flying {
+  position: absolute;
+  right: 0;
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  animation: odds-pop-off 0.9s cubic-bezier(0.3, 0.1, 0.7, 1) both;
+}
+@keyframes odds-pop-off {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  35% {
+    transform: translate(26px, -8px) scale(4) rotate(80deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(90px, 620px) scale(11) rotate(420deg);
+    opacity: 0.9;
+  }
+}
+.odds-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 2px;
+  border-radius: 50%;
+  font: 800 8px/1 var(--font-body);
+}
+.odds-mini-coin {
+  color: #3d434b;
+  background: radial-gradient(circle at 35% 30%, var(--odds-silver-light), var(--odds-silver) 60%, var(--odds-silver-dark));
+  box-shadow: inset 0 0 0 1px var(--odds-silver-dark);
+}
+.odds-mini-wheel {
+  background:
+    radial-gradient(circle, var(--odds-gold) 22%, transparent 24%),
+    conic-gradient(var(--odds-green) 30deg, var(--odds-red) 0 85deg, var(--odds-black) 0 140deg, var(--odds-red) 0 195deg, var(--odds-black) 0 250deg, var(--odds-red) 0 305deg, var(--odds-black) 0);
+  box-shadow: 0 0 0 1px var(--odds-gold);
+}
+.odds-mini-card {
+  width: 13px;
+  height: 18px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--odds-red);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--odds-silver-dark);
+}
+
+/* ---- Dialog ---- */
+.odds {
+  overflow: hidden auto;
+}
+.odds-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.odds-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.odds-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.odds-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+.odds-dots i.on {
+  background: var(--success);
+  border-color: var(--success);
+}
+.odds-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 224px;
+  perspective: 700px;
+}
+.odds-buttons {
+  display: flex;
+  gap: 8px;
+}
+.odds-buttons .btn {
+  flex: 1;
+}
+.odds-call-red,
+.odds-call-green,
+.odds-call-black {
+  color: #fff;
+  border-color: transparent;
+}
+.odds-call-red,
+.odds-call-red:hover {
+  background: var(--odds-red);
+}
+.odds-call-green,
+.odds-call-green:hover {
+  background: #177a41; /* a little darker than the wheel, so white text is readable */
+}
+.odds-call-black,
+.odds-call-black:hover {
+  background: var(--odds-black);
+  border-color: var(--border-strong);
+}
+.odds-message {
+  min-height: 21px;
+  margin: 12px 0 !important;
+  text-align: center;
+  font-weight: 600;
+}
+.odds-message.good {
+  color: var(--success);
+}
+.odds-message.bad {
+  color: var(--danger);
+}
+
+/* ---- Coin ---- */
+.odds-coin {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  transform-style: preserve-3d;
+}
+.odds-coin.tails {
+  transform: rotateX(180deg);
+}
+.odds-coin.flipping {
+  animation: odds-flip 1.6s cubic-bezier(0.3, 0.2, 0.4, 1) both;
+}
+@keyframes odds-flip {
+  from {
+    transform: translateY(0) rotateX(-1800deg);
+  }
+  45% {
+    transform: translateY(-26px) rotateX(-720deg) scale(1.15);
+  }
+}
+.odds-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #3d434b;
+  font: 800 19px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: radial-gradient(circle at 35% 30%, var(--odds-silver-light), var(--odds-silver) 55%, var(--odds-silver-dark));
+  box-shadow:
+    inset 0 0 0 4px var(--odds-silver-dark),
+    inset 0 0 0 9px var(--odds-silver-light);
+  backface-visibility: hidden;
+}
+.odds-face.back {
+  transform: rotateX(180deg);
+}
+
+/* ---- Roulette ---- */
+.odds-wheel-box {
+  position: relative;
+  width: 196px;
+  height: 196px;
+}
+.odds-wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 7px solid #6b4423;
+  background-origin: border-box;
+  box-shadow: 0 0 0 2px var(--odds-gold);
+}
+.odds-wheel.spinning {
+  animation: odds-spin 4.2s cubic-bezier(0.12, 0.6, 0.1, 1) both;
+}
+@keyframes odds-spin {
+  from {
+    transform: rotate(0deg);
+  }
+}
+/* The hub covers the middle, so the pockets read as a ring. */
+.odds-wheel-box::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--odds-gold) 24%, #6b4423 26%);
+  box-shadow: 0 0 0 3px var(--odds-gold);
+}
+/* The ball, resting in the pocket at the top. */
+.odds-marker {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Blackjack ---- */
+.odds-table {
+  margin: 12px 0;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius-md);
+  background: #17643a;
+  color: #fff;
+}
+.odds-hand-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+}
+.odds-hand {
+  display: flex;
+  height: 70px;
+  margin: 5px 0 8px;
+}
+.odds-hand:last-child {
+  margin-bottom: 0;
+}
+.odds-card {
+  position: relative;
+  flex: 0 1 54px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--odds-black);
+  font: 800 17px/1 var(--font-body);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.odds-card + .odds-card {
+  margin-left: 6px;
+}
+.odds-card.red {
+  color: var(--odds-red);
+}
+.odds-card svg {
+  width: 22px;
+  max-width: 100%;
+  height: 22px;
+  align-self: flex-end;
+  fill: currentColor;
+}
+.odds-card.face-down {
+  border: 4px solid #fff;
+  background: repeating-linear-gradient(45deg, #31478f 0 5px, #4a63b5 5px 10px);
+}
+
+/* ---- Unlocked ---- */
+.odds-unlocked {
+  overflow: visible;
+}
+.odds-won {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.odds-won h2 {
+  font-size: 21px;
+}
+.odds-won .odds-buttons {
+  align-self: stretch;
+  margin-top: 8px;
+}
+.odds-big-o {
+  font: 900 150px/0.95 var(--font-display);
+  background: linear-gradient(135deg, var(--odds-silver-dark), var(--odds-silver-light) 35%, var(--odds-silver) 55%, #fff 70%, var(--odds-silver-dark));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  animation: odds-slam 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes odds-slam {
+  0% {
+    transform: translateY(-380px) scale(5) rotate(-540deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.82);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.1);
+  }
+}
+.odds-confetti {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  pointer-events: none;
+}
+.odds-confetti i {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--odds-gold);
+  opacity: 0;
+  animation: odds-burst 2.4s cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
+}
+.odds-confetti .c1 {
+  background: var(--odds-red);
+}
+.odds-confetti .c2 {
+  background: var(--odds-green);
+}
+.odds-confetti .c3 {
+  background: #4a63b5;
+}
+@keyframes odds-burst {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 170px)) rotate(calc(var(--turn) * 2));
+    opacity: 0;
+  }
+}

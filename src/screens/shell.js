@@ -20,6 +20,7 @@ import { taskFormSheet } from './task-form.js';
 import { taskPickerDialog } from './task-picker.js';
 import { editTimesDialog } from './edit-times.js';
 import { muteButton } from './volume.js';
+import { appTitle, oddsDialog } from './odds.js';
 import { unsavedSettingsBar } from './settings.js';
 
 /* ------------------------------ Header ------------------------------ */
@@ -44,7 +45,7 @@ function appHeader(app, { minimal = false } = {}) {
   return `
     <header class="hdr">
       ${decoration('header-accent')}
-      <div class="logo">${TOMATO_LOGO}<span>${t('app.name')}</span></div>
+      <div class="logo">${TOMATO_LOGO}${appTitle(app)}</div>
       ${minimal ? '' : muteButton(app) + syncButton}
       ${accountButton}
     </header>`;
@@ -198,6 +199,7 @@ export function renderSignedIn(app) {
   if (app.ui.openModal === 'taskForm') overlay = taskFormSheet(app);
   if (app.ui.openModal === 'taskPicker') overlay = taskPickerDialog(app);
   if (app.ui.openModal === 'editTimes') overlay = editTimesDialog(app);
+  if (app.ui.openModal === 'odds') overlay = oddsDialog(app);
 
   return `
     <div class="app">
