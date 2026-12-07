@@ -62,6 +62,9 @@
 .dev-wide {
   width: 100%;
 }
+.dev-wide + .dev-wide {
+  margin-top: 6px;
+}
 .dev-hint {
   margin-top: 8px;
   color: #a8b0ba;

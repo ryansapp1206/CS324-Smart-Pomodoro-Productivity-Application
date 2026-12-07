@@ -1,6 +1,7 @@
 /* =====================================================================
    DEV CONSOLE (development only, remove or keep hidden before release)
-   Timer speed control (1×, 10×, 60×) and "End session now".
+   Timer speed control (1×, 10×, 60×), "End session now" and a switch
+   that makes the easter egg games winnable every time (for live demos).
    Available to demo account or when CONFIG.devTools is true.
    Opened via ?dev query param or Ctrl+Shift+D. Closes on demo logout.
    Uses timer service dev commands (setSpeed, endNow in timer-service.js).
@@ -10,6 +11,7 @@ import { icon } from '../core/icons.js';
 import { CONFIG } from '../config.js';
 import { handleTimerCommand } from '../services/index.js';
 import { DEMO_USER } from '../data/demo-data.js';
+import { isRigged, setRigged } from '../screens/odds.js';
 
 // 60× turns each timer minute into one real second.
 const SPEEDS = [1, 10, 60];
@@ -66,6 +68,7 @@ function draw(app) {
     <div class="dev-label">Timer speed</div>
     <div class="dev-row">${speedButtons}</div>
     <button type="button" class="dev-wide" data-dev="endNow" ${app.timer.status === 'idle' ? 'disabled' : ''}>End session now</button>
+    <button type="button" class="dev-wide" data-dev="rig" aria-pressed="${isRigged()}">Rig the easter egg: ${isRigged() ? 'on' : 'off'}</button>
     <div class="dev-hint">Ctrl+Shift+D to hide</div>`;
 }
 
@@ -77,12 +80,14 @@ async function onClick(app, event) {
   if (action === 'close') return close();
   if (action === 'speed') app.timer = await handleTimerCommand('setSpeed', Number(button.dataset.value));
   if (action === 'endNow') app.timer = await handleTimerCommand('endNow');
+  if (action === 'rig') setRigged(!isRigged()); // every game is won, for live demos
   app.render();
   draw(app);
 }
 
 /** Keep panel in sync: opens for ?dev once allowed, closes after demo logout. */
 export function refreshDevConsole(app) {
+  if (!isAllowed(app)) setRigged(false); // never carries over to another account
   if (panel && !isAllowed(app)) return close();
   if (!panel && openWhenAllowed && isAllowed(app)) {
     openWhenAllowed = false;

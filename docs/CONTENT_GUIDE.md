@@ -72,7 +72,7 @@ src/content/
       tung-tung-tung-sahur.js …
 ```
 
-- **Professional** is what everyone sees by default. **Brainrot** appears when **Settings → Appearance → Brainrot mode** is turned on and saved.
+- **Professional** is what everyone sees by default. **Brainrot** appears when **Settings → Appearance → Brainrot mode** is turned on and saved. That switch is hidden until the "Defy all odds" easter egg is beaten (`src/screens/odds.js`).
 - While a mode is on, Settings and the Shop show **only that ecosystem's** themes, sounds and PFPs.
 - **The currency balance is shared.** Only its name changes: *points* in professional, *aura* in brainrot.
 

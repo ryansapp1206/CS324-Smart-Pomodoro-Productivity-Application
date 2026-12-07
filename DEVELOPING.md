@@ -158,8 +158,9 @@ Things the app relies on:
 ## Decisions beyond the data contract
 
 - **Settings fields added:** `sessionAlerts`, `breakAlerts`, `autoStart`, `reduceMotion`, `dailyReminder { enabled, time }` and `taskSort`. `normalizeSettings()` fills in defaults, so older saved settings still load.
-- **Two ecosystems, professional first.** `settings.mode` (`'professional'` by default, or `'brainrot'`) picks the themes, sounds, profile pictures, wording and currency name. Only the balance is shared: *points* in professional, *aura* in brainrot. Brainrot is built but has no toggle in the UI yet.
+- **Two ecosystems, professional first.** `settings.mode` (`'professional'` by default, or `'brainrot'`) picks the themes, sounds, profile pictures, wording and currency name. Only the balance is shared: *points* in professional, *aura* in brainrot. The Brainrot mode switch in Settings is hidden until it's unlocked.
 - **Settings keep one equipped id per kind.** If it belongs to the other ecosystem, that ecosystem's default is used (see `equippedId()` in `src/shop/catalog.js`).
+- **Brainrot mode is unlocked by an easter egg** (`src/screens/odds.js`, rules in `src/odds/rules.js`). The last "o" in the header's app name pops off and leads to a coin flip, roulette and blackjack. Winning all three earns the secret "Defy all odds" achievement and shows the switch. The unlock is saved as a free `grant:brainrot` purchase, because purchases are never removed, even by device sync. Accounts that used brainrot before this keep it. To show it live, log in to the demo account, press Ctrl+Shift+D and turn on **Rig the easter egg**.
 - **No emoji anywhere.** Icons come from `src/core/icons.js`.
 - **Coming-soon items can be pre-bought**, as in the prototype.
 - **The balance and session counts are worked out, not stored:** a task's focus-session count comes from the sessions list.

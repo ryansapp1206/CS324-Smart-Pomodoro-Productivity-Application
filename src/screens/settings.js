@@ -12,6 +12,7 @@ import { ACCENTS, findAccent } from '../content/shared.js';
 import * as data from '../data/index.js';
 import { DURATION_LIMITS } from '../data/model.js';
 import { equippedId, findShopItem, ownsItem } from '../shop/catalog.js';
+import { hasBrainrotUnlock } from '../shop/progress.js';
 import { playPackEvent, setOutputLevel, stopSound } from '../audio/player.js';
 import { saveChange } from '../app/saving.js';
 import { applyAppearance, shareSettings } from '../app/account.js';
@@ -99,8 +100,10 @@ function accentPicker(draft) {
  * The brainrot toggle. It switches the whole content ecosystem (src/content/):
  * themes, sounds, profile pictures, wording and the currency's name. Like
  * every setting it previews at once and is kept only when Save is pressed.
+ * Hidden until it's unlocked (src/screens/odds.js).
  */
-function brainrotModeRow(draft) {
+function brainrotModeRow(app, draft) {
+  if (!hasBrainrotUnlock(app.data)) return '';
   const isOn = draft.mode === 'brainrot';
   return `
     <div class="sw-row">
@@ -185,7 +188,7 @@ export function settingsScreen(app) {
       <div style="margin:2px 0 4px">
         ${actionButton('openShop', t('currency.moreThemes'), { arg: 'theme', className: 'btn-link', focusId: 'openShop:settings' })}
       </div>
-      ${brainrotModeRow(draft)}
+      ${brainrotModeRow(app, draft)}
       ${switchRow(app, 'settingsDraft.showAchievements', 'set.showAchievements', 'set.showAchievementsSub')}
       ${switchRow(app, 'settingsDraft.reduceMotion', 'set.reduceMotion', 'set.reduceMotionSub')}
     </section>
