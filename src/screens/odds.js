@@ -1,7 +1,7 @@
 /* =====================================================================
    EASTER EGG: DEFY ALL ODDS
    Brainrot mode's switch stays hidden in Settings until it's unlocked here.
-   The last "o" of the app name in the header has a faint silver sheen:
+   The last "o" of the app name in the header has a faint silver glint:
      click it       it pops off and leaves a quarter
      the quarter    coin flip   (1/3), the quarter becomes a roulette wheel
      the wheel      roulette    (2/3), the wheel becomes a playing card
@@ -29,7 +29,7 @@ import { saveChange } from '../app/saving.js';
 import { actionButton } from '../ui/components.js';
 
 const SLOT_FOCUS_ID = 'oddsSlot';
-const POP_MS = 900;
+const POP_MS = 1100;
 const FLIP_MS = 1600;
 const SPIN_MS = 4200;
 const RESULT_MS = 1700; // how long a loss stays up before the game closes
@@ -53,9 +53,15 @@ const WHEEL_BACKGROUND = `conic-gradient(${Array.from({ length: POCKETS }, (_, p
   return `${WHEEL_COLORS[pocketColor(pocket)]} ${edge(pocket)} ${edge(pocket + 1)}`;
 }).join(',')})`;
 
+// Both sides of the quarter, and its edge: thin layers stacked in 3D, copper in the middle like a real one.
+const quarterUrl = (side) => new URL(`../odds/quarter-${side}.webp`, import.meta.url).href;
+const quarter = (side) => `<img src="${quarterUrl(side)}" alt="" draggable="false">`;
+let preloaded = null; // loaded while the letter is still on, so the quarter is there the moment it pops off
+const COIN_EDGE = Array.from({ length: 9 }, (_, i) => `<i class="odds-edge${i > 2 && i < 6 ? ' copper' : ''}" style="transform:translateZ(${i - 4}px)"></i>`).join('');
+
 // Small drawings that take the letter's place.
 const SLOT_ART = {
-  coin: '<span class="odds-mini odds-mini-coin">25</span>',
+  coin: `<span class="odds-mini odds-mini-coin">${quarter('heads')}</span>`,
   roulette: '<span class="odds-mini odds-mini-wheel"></span>',
   blackjack: '<span class="odds-mini odds-mini-card">A</span>',
 };
@@ -69,13 +75,17 @@ export function appTitle(app) {
   const { oddsPoppedAt } = app.ui;
   const game = currentGame(app);
   const isLetter = game === 'coin' && !oddsPoppedAt;
+  if (isLetter && !preloaded) {
+    preloaded = new Image();
+    preloaded.src = quarterUrl('heads');
+  }
   const isFlying = oddsPoppedAt && Date.now() - oddsPoppedAt < POP_MS && !motionReduced();
   return `
     <span class="odds-title">
       <span class="sr-only">${name}</span><span aria-hidden="true">${name.slice(0, -1)}</span><button type="button"
         class="odds-slot${isLetter ? ' odds-letter' : ''}" data-action="${isLetter ? 'popLetter' : 'openOdds'}" data-focus-id="${SLOT_FOCUS_ID}"
         aria-label="${t(isLetter ? 'odds.slot.letter' : 'odds.slot.' + game)}">${isLetter ? 'o' : SLOT_ART[game]}</button>
-      ${isFlying ? `<span class="odds-flying" style="${resumeAt(oddsPoppedAt)}" aria-hidden="true">o</span>` : ''}
+      ${isFlying ? `<span class="odds-flying" style="${resumeAt(oddsPoppedAt)}" aria-hidden="true"><span>o</span></span>` : ''}
     </span>`;
 }
 
@@ -96,7 +106,7 @@ function coinGame(game) {
   return `
     <div class="odds-stage">
       <div class="odds-coin ${side}${isFlipping ? ' flipping' : ''}" ${isFlipping ? `style="${resumeAt(game.startedAt)}"` : ''} aria-hidden="true">
-        <span class="odds-face">${t('odds.call.heads')}</span><span class="odds-face back">${t('odds.call.tails')}</span>
+        ${COIN_EDGE}<span class="odds-face">${quarter('heads')}</span><span class="odds-face back">${quarter('tails')}</span>
       </div>
     </div>
     <div class="odds-buttons">${['heads', 'tails'].map((side) => callButton('callCoin', side, game.phase !== 'ready')).join('')}</div>`;
