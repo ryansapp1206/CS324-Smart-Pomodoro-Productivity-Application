@@ -130,5 +130,6 @@ export const STORAGE_KEYS = {
   syncStatus: 'syncStatus', // sync service state, nearby devices, notices (src/sync/engine.js)
   syncPairing: 'syncPairing', // the device pairing in progress
   syncPeers: (userId) => `syncPeers:${userId}`, // devices paired with this account, with their keys
+  odds: (userId) => `odds:${userId}`, // easter egg run in progress: { wins, hand } (src/screens/odds.js)
   cache: (userId) => `cache:${userId}`, // last data loaded from the backend, shown if loading fails
 };

@@ -7,6 +7,7 @@
    ===================================================================== */
 
 import { activeEcosystem } from '../core/theme-engine.js';
+import { getEcosystem } from '../content/index.js';
 
 export const SHOP_KINDS = ['theme', 'sound', 'avatar'];
 // Colors shown as the theme's preview dots in the shop when a theme doesn't define its own swatch.
@@ -62,6 +63,17 @@ export function ownsItem(purchases, kind, id) {
   if (!item) return false;
   if (!item.price || activeEcosystem().defaults[SETTING_FOR_KIND[kind]] === id) return true;
   return (purchases || []).some((purchase) => purchase.itemId === itemKey(kind, id));
+}
+
+/**
+ * True for accounts that had Brainrot mode on, or bought something in it,
+ * before it had to be unlocked. They keep access (src/app/account.js).
+ */
+export function usedBrainrotBefore(settings, purchases) {
+  if (settings.mode === 'brainrot') return true;
+  const { themes, sounds, avatars } = getEcosystem('brainrot');
+  const keys = new Set(Object.entries({ theme: themes, sound: sounds, avatar: avatars }).flatMap(([kind, items]) => items.map((item) => itemKey(kind, item.id))));
+  return purchases.some((purchase) => keys.has(purchase.itemId));
 }
 
 /**

@@ -26,6 +26,7 @@ import {
   validateSignUp,
 } from './model.js';
 import { mergeSnapshots, sanitizeSnapshot } from '../sync/merge.js';
+import { BRAINROT_GRANT, hasBrainrotUnlock } from '../shop/progress.js';
 import { DEMO_USER, createDemoData } from './demo-data.js';
 
 const BACKEND = 'local';
@@ -335,6 +336,14 @@ export function purchase(itemId, price) {
     const saved = preparePurchase(itemId, price, account);
     account.purchases.push(saved);
     return saved;
+  });
+}
+
+/** Saved as a free purchase, so device sync carries it and never drops it. */
+export function unlockBrainrot() {
+  return withAccount((account) => {
+    if (!hasBrainrotUnlock(account)) account.purchases.push({ itemId: BRAINROT_GRANT, price: 0, purchasedAt: nowIso() });
+    return account.purchases;
   });
 }
 

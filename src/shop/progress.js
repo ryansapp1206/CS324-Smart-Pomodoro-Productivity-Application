@@ -14,8 +14,9 @@ import { ONE_DAY_MS, fromDayKey, startOfDay, toDayKey } from '../core/utils.js';
 /**
  * track: which number from calculateProgress() the goal is measured against.
  * Tracks: sessions, minutes, bestStreak, tasksDone, activeDays,
- *         bestDaySessions, earlyBird, nightOwl, weekendSessions.
+ *         bestDaySessions, earlyBird, nightOwl, weekendSessions, oddsWins.
  * icon: a name from src/core/icons.js.
+ * secret: true hides it on Stats until there's progress on it.
  */
 export const ACHIEVEMENTS = [
   // Focus sessions
@@ -49,6 +50,8 @@ export const ACHIEVEMENTS = [
   { id: 'eb5', track: 'earlyBird', goal: 5, icon: 'clock' },
   { id: 'no5', track: 'nightOwl', goal: 5, icon: 'moon' },
   { id: 'we10', track: 'weekendSessions', goal: 10, icon: 'flame' },
+  // Easter egg: unlocks Brainrot mode (src/screens/odds.js)
+  { id: 'odds', track: 'oddsWins', goal: 3, icon: 'trophy', secret: true },
 ];
 
 /** The currency (points / aura / …, named by the theme) is earned from progress and spent in the Shop. */
@@ -61,6 +64,17 @@ export const REWARDS = {
 /** Hour thresholds (local time) for the habit achievements. */
 const EARLY_BIRD_BEFORE_HOUR = 8; // session started before 8:00
 const NIGHT_OWL_FROM_HOUR = 22; // session started at or after 22:00
+
+/**
+ * A purchase with this itemId means Brainrot mode is unlocked. Purchases are
+ * never removed (device sync keeps both sides'), so neither is the unlock.
+ * The "Defy all odds" achievement reads the same record, so they always match.
+ */
+export const BRAINROT_GRANT = 'grant:brainrot';
+
+export function hasBrainrotUnlock(data) {
+  return Boolean(data && (data.purchases || []).some((purchase) => purchase.itemId === BRAINROT_GRANT));
+}
 
 /** Current streak (alive if you focused today or yesterday) and best streak ever. */
 export function calculateStreaks(sessions, today = new Date()) {
@@ -90,7 +104,7 @@ export function calculateStreaks(sessions, today = new Date()) {
   return { current, best: Math.max(best, current) };
 }
 
-export function calculateProgress({ tasks, sessions }, today = new Date()) {
+export function calculateProgress({ tasks, sessions, purchases = [], oddsWins = 0 }, today = new Date()) {
   const streaks = calculateStreaks(sessions, today);
 
   // Sessions per calendar day, for "active days" and "sessions in one day".
@@ -112,6 +126,7 @@ export function calculateProgress({ tasks, sessions }, today = new Date()) {
     earlyBird: sessions.filter((session) => startedAt(session).getHours() < EARLY_BIRD_BEFORE_HOUR).length,
     nightOwl: sessions.filter((session) => startedAt(session).getHours() >= NIGHT_OWL_FROM_HOUR).length,
     weekendSessions: sessions.filter((session) => [0, 6].includes(startedAt(session).getDay())).length,
+    oddsWins: hasBrainrotUnlock({ purchases }) ? 3 : Math.min(2, oddsWins), // only the unlock itself completes it
   };
 }
 

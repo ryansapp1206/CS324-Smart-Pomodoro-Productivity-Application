@@ -9,6 +9,8 @@ import { applyReducedMotion, applyTheme, setAccent, setMode, t } from '../core/t
 import { DEFAULT_MODE } from '../content/index.js';
 import * as data from '../data/index.js';
 import { createIdleTimer } from '../timer/rules.js';
+import { hasBrainrotUnlock } from '../shop/progress.js';
+import { usedBrainrotBefore } from '../shop/catalog.js';
 import { createUiState } from './state.js';
 import { checkDeadlineBanner } from './deadlines.js';
 import { listenToBackground, showUnseenAlert, startClock } from './timer-client.js';
@@ -144,15 +146,19 @@ export async function loadAccount(app, { showToast = false, quiet = false } = {}
 
   try {
     // The four loads run in parallel; if any one fails, the catch below uses the cache.
-    const [tasks, sessions, settings, purchases] = await Promise.all([
+    const [tasks, sessions, settings, savedPurchases] = await Promise.all([
       data.getTasks(),
       data.getSessions(),
       data.getSettings(),
       data.getPurchases(),
     ]);
+    // People who already used Brainrot mode keep it, so nobody gets stuck in it without its switch.
+    const keepsBrainrot = !hasBrainrotUnlock({ purchases: savedPurchases }) && usedBrainrotBefore(settings, savedPurchases);
+    const purchases = keepsBrainrot ? await data.unlockBrainrot() : savedPurchases;
+    const { wins: oddsWins = 0 } = (await storage.get(STORAGE_KEYS.odds(app.user.id))) || {};
     // Finished sessions that haven't been saved yet still count in the stats.
     const pending = (await storage.get(STORAGE_KEYS.pendingSessions)) || [];
-    app.data = { tasks, sessions: mergeSessions(sessions, pending), settings, purchases };
+    app.data = { tasks, sessions: mergeSessions(sessions, pending), settings, purchases, oddsWins };
     if (quiet) app.user = (await data.getCurrentUser()) || app.user; // the name may have changed on another device
     app.pendingCount = pending.length;
     Object.assign(app, { loadState: 'ready', syncState: 'synced', showingCachedData: false, failedSave: null });

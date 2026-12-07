@@ -174,7 +174,9 @@ function achievementsCard(app) {
   const percentOf = (achievement) => Math.min(100, (progress[achievement.track] / achievement.goal) * 100);
 
   const done = ACHIEVEMENTS.filter((achievement) => unlocked.has(achievement.id));
-  const next = ACHIEVEMENTS.filter((achievement) => !unlocked.has(achievement.id)).sort((a, b) => percentOf(b) - percentOf(a));
+  // A secret achievement isn't listed (or counted) until there's progress on it.
+  const visible = ACHIEVEMENTS.filter((achievement) => !achievement.secret || progress[achievement.track] > 0);
+  const next = visible.filter((achievement) => !unlocked.has(achievement.id)).sort((a, b) => percentOf(b) - percentOf(a));
 
   const group = (headKey, list, isUnlocked) =>
     list.length
@@ -205,7 +207,7 @@ function achievementsCard(app) {
       <div class="card-h">
         <h2>${t('stats.ach')}</h2>
         <div style="display:flex;align-items:center;gap:8px">
-          <span class="small muted">${t('stats.achSub', { n: unlocked.size, total: ACHIEVEMENTS.length })}</span>
+          <span class="small muted">${t('stats.achSub', { n: unlocked.size, total: visible.length })}</span>
           ${toggle}
         </div>
       </div>${body}

@@ -59,6 +59,8 @@ export const saveSettings = (settings) => backend.saveSettings(settings);
 // Shop
 export const getPurchases = () => backend.getPurchases();
 export const purchase = (itemId, price) => backend.purchase(itemId, price);
+/** Unlock Brainrot mode for good. Returns all purchases. Safe to call twice. */
+export const unlockBrainrot = () => backend.unlockBrainrot();
 
 // Device sync (src/sync/): this account's data in the form devices exchange, and merging another device's copy in
 export const exportSnapshot = () => backend.exportSnapshot();
