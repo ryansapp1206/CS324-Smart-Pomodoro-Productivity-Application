@@ -54,12 +54,7 @@ export default {
 
   copy: {
     'app.tagline': 'The pack sleeps. You hunt.',
-    'mode.focus': 'Hunt',
-    'mode.short': 'Lick Wounds',
-    'mode.long': 'Howl Break',
     'mode.sub.focus': 'Lone wolf mode',
-    'timer.sessionOf': 'Hunt {n} of 4',
-    'timer.shortInfo': '{n} of 4 hunts done · Howl Break after 4',
     'timer.longInfo': 'The pack has been fed. The alpha eats last.',
     'timer.working': 'Hunting: {title}',
     'timer.noTask': 'No prey selected · pick one (optional)',
