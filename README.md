@@ -4,12 +4,12 @@ A local-first, privacy-focused productivity tool combining the Pomodoro Techniqu
 
 ---
 
-## 🚀 Live Demo
+## Live Demo
 - **Web App**: [https://ryansapp1206.github.io/cs324](https://ryansapp1206.github.io/cs324)
 
 ---
 
-## 🛠 Technology Stack
+## Technology Stack
 - **Frontend**: Vanilla JavaScript (ES Modules), HTML5, CSS3 (No framework runtime overhead)
 - **Data & Storage**: Local-first architecture using `localStorage` and `IndexedDB` abstractions
 - **Synchronization**: Custom peer-to-peer snapshot merging over LAN
@@ -18,7 +18,7 @@ A local-first, privacy-focused productivity tool combining the Pomodoro Techniqu
 
 ---
 
-## 📦 Features
+## Features
 - **Accounts & Authentication**: Secure registration and login using PBKDF2 (150k iterations).
 - **Custom Pomodoro Timer**: Adjustable focus, short break, and long break intervals with a 4-session cycle.
 - **Task Management**: Prioritized tasks linked directly to focus timer sessions.
@@ -28,7 +28,7 @@ A local-first, privacy-focused productivity tool combining the Pomodoro Techniqu
 
 ---
 
-## 💻 Local Setup & Build Instructions
+## Local Setup & Build Instructions
 
 ### Prerequisites
 - Node.js >= 20.0.0
@@ -56,7 +56,7 @@ A local-first, privacy-focused productivity tool combining the Pomodoro Techniqu
 
 ---
 
-## 🧪 Running Automated Tests
+## Running Automated Tests
 Run the unit, integration, system, usability, and security tests with a single command:
 ```bash
 npm test
@@ -64,7 +64,7 @@ npm test
 
 ---
 
-## 👥 Team Members & Roles
+## Team Members & Roles
 - **Cashton W.** — Full-Stack Developer, Test & Storage Integration
 - **Ryan S.** — Frontend Lead, UI/UX & Deployment Pipeline
 
