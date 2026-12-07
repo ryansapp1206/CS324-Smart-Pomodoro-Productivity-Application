@@ -20,13 +20,14 @@
    ===================================================================== */
 
 import { storage, STORAGE_KEYS } from '../core/storage.js';
-import { activeMode, t } from '../core/theme-engine.js';
+import { activeMode, activeThemeId, applyTheme, getTheme, setMode, t } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
 import { GAMES, POCKETS, dealHand, flipCoin, handTotal, hit, pocketColor, spinWheel, stand } from '../odds/rules.js';
 import { BRAINROT_GRANT, hasBrainrotUnlock } from '../shop/progress.js';
 import { playSound } from '../services/sound.js';
 import { playClip } from '../audio/player.js';
 import { saveChange } from '../app/saving.js';
+import { shake } from '../app/effects.js';
 import { actionButton } from '../ui/components.js';
 
 const SLOT_FOCUS_ID = 'oddsSlot';
@@ -34,7 +35,15 @@ const POP_MS = 1100;
 const FLIP_MS = 1600;
 const SPIN_MS = 4200;
 const RESULT_MS = 1700; // how long a loss stays up before the game closes
-const CONFETTI = 28;
+
+/* The unlock, in ms from its start. The letter falls and lands (fanfare), cracks, and Brainrot mode
+   breaks through the whole app twice. Only two flashes, under the accessibility limit of three a second. */
+const LAND_MS = 750;
+const GLITCHES = [
+  { at: 1700, duration: 130 },
+  { at: 1950, duration: 650 },
+];
+const REVEAL_MS = 2750;
 
 // Set from the dev console (demo account): every game is won. For live demos.
 let rigged = false;
@@ -46,6 +55,7 @@ const motionReduced = () =>
 const resumeAt = (startedAt) => `animation-delay:${startedAt - Date.now()}ms`;
 const UNLOCK_SOUND = new URL('../odds/unlock.mp3', import.meta.url).href;
 const NOICE_SOUND = new URL('../odds/noice.mp3', import.meta.url).href;
+const letterUrl = (name) => new URL(`../odds/${name}.webp`, import.meta.url).href;
 const currentGame = (app) => GAMES[app.data.oddsWins || 0];
 
 /* ------------------------------ Header ------------------------------ */
@@ -166,18 +176,17 @@ function blackjackGame(game) {
 }
 
 function unlockedScreen(game) {
-  const pieces = Array.from({ length: CONFETTI }, (_, i) => {
-    // Spread evenly around a circle, with the distance and turn varied by a fixed pattern.
-    const angle = (i / CONFETTI) * 2 * Math.PI;
-    const distance = 130 + ((i * 47) % 90);
-    const x = Math.round(Math.cos(angle) * distance);
-    const y = Math.round(Math.sin(angle) * distance);
-    return `<i class="c${i % 4}" style="--x:${x}px;--y:${y}px;--turn:${(i * 97) % 720}deg;${resumeAt(game.startedAt + 550)}"></i>`;
-  }).join('');
+  // The light sits behind the cracked letter, cut to the letter's shape, so it only shows through the cracks.
+  const timing = resumeAt(game.startedAt);
+  const isGlitching = game.phase === 'reveal' && game.isGlitching;
   return `
     <div class="odds-won">
-      <div class="odds-confetti" aria-hidden="true">${pieces}</div>
-      <div class="odds-big-o" style="${resumeAt(game.startedAt)}" aria-hidden="true">O</div>
+      <div class="odds-metal${game.phase === 'reveal' ? ' falling' : ''}" style="${timing}" aria-hidden="true">
+        <i class="odds-light" style="--letter:url('${letterUrl('letter-mask')}')"></i>
+        <img class="cracked" src="${letterUrl('letter-cracked')}" alt="">
+        ${game.phase === 'reveal' ? `<img class="whole" src="${letterUrl('letter')}" alt=""><i class="odds-ring"></i>` : ''}
+      </div>
+      ${isGlitching ? `<div class="odds-glitch" aria-hidden="true">${'<i></i>'.repeat(7)}</div>` : ''}
       <h2 id="odds-title">${t('odds.won.title')}</h2>
       ${progressHtml(GAMES.length)}
       <p><b>${t('odds.won.body')}</b></p>
@@ -193,7 +202,8 @@ const GAME_SCREENS = { coin: coinGame, roulette: rouletteGame, blackjack: blackj
 
 export function oddsDialog(app) {
   const game = app.ui.odds;
-  const isWon = game.phase === 'unlocked';
+  const isRevealing = game.phase === 'reveal';
+  const isWon = isRevealing || game.phase === 'unlocked';
   const content = isWon
     ? unlockedScreen(game)
     : `
@@ -207,8 +217,9 @@ export function oddsDialog(app) {
       ${game.phase === 'won' ? actionButton('closeModal', t('odds.continue'), { className: 'btn btn-primary btn-block', focusId: 'oddsContinue' }) : ''}
       ${game.phase === 'push' ? actionButton('dealAgain', t('odds.dealAgain'), { className: 'btn btn-primary btn-block' }) : ''}`;
   return `
-    <div class="backdrop center" data-action="backdropClick" data-arg="modal">
-      <div class="dialog dialog-sm trap odds${isWon ? ' odds-unlocked' : ''}" style="${resumeAt(game.openedAt)}" role="dialog" aria-modal="true" aria-labelledby="odds-title">${content}</div>
+    <div class="backdrop center${isRevealing ? ' odds-dark' : ''}${isRevealing && game.isGlitching ? ' glitching' : ''}"
+      ${isRevealing ? `style="${resumeAt(game.startedAt)}"` : 'data-action="backdropClick" data-arg="modal"'}>
+      <div class="dialog dialog-sm trap odds${isWon ? ' odds-unlocked' : ''}${isRevealing ? ' revealing' : ''}" style="${resumeAt(game.openedAt)}" role="dialog" aria-modal="true" aria-labelledby="odds-title">${content}</div>
     </div>`;
 }
 
@@ -320,13 +331,56 @@ async function unlock(app, game) {
 
 function celebrate(app, game) {
   // Closed the game and opened something else meanwhile: don't cover it.
-  if (app.ui.openModal && app.ui.openModal !== 'odds') return app.toast(`${t('odds.won.body')} ${t('odds.won.where')}`, 'success', 'trophy');
-  Object.assign(game, { phase: 'unlocked', startedAt: Date.now() });
+  if (app.ui.openModal && app.ui.openModal !== 'odds') {
+    playClip(UNLOCK_SOUND);
+    return showUnlocked(app, game);
+  }
   app.ui.openModal = 'odds';
-  app.ui.focusAfterRender = 'openBrainrotSetting:';
-  playClip(UNLOCK_SOUND);
-  app.announce(`${t('odds.won.title')} ${t('odds.won.body')} ${t('odds.won.where')}`);
+  game.startedAt = Date.now();
+  if (motionReduced()) {
+    playClip(UNLOCK_SOUND);
+    return showUnlocked(app, game);
+  }
+  game.phase = 'reveal';
+  game.look = { mode: activeMode(), theme: activeThemeId() }; // to go back to after each glitch
   app.render();
+  later(app, game, LAND_MS, () => {
+    playClip(UNLOCK_SOUND);
+    shake();
+  });
+  for (const { at, duration } of GLITCHES) later(app, game, at, () => glitch(app, game, duration));
+  later(app, game, REVEAL_MS, () => showUnlocked(app, game));
+}
+
+/** Show the real Brainrot theme for a moment. Nothing is saved. */
+function glitch(app, game, duration) {
+  if (app.ui.openModal !== 'odds') return; // closed early
+  const { ui } = app;
+  game.isGlitching = true;
+  setMode('brainrot');
+  applyTheme(); // its default theme
+  app.render();
+  shake();
+  setTimeout(() => {
+    game.isGlitching = false;
+    if (app.ui !== ui) return; // logged out, which already reset the look
+    setMode(game.look.mode);
+    applyTheme(game.look.theme);
+    app.render();
+  }, duration);
+}
+
+function showUnlocked(app, game) {
+  game.phase = 'unlocked';
+  app.announce(`${t('odds.won.title')} ${t('odds.won.body')} ${t('odds.won.where')}`);
+  if (app.ui.openModal !== 'odds') return app.toast(`${t('odds.won.body')} ${t('odds.won.where')}`, 'success', 'trophy');
+  app.ui.focusAfterRender = 'openBrainrotSetting:';
+  app.render();
+}
+
+/** Download what the unlock needs while blackjack is being played, so it plays without gaps. */
+function preloadUnlock() {
+  for (const url of [UNLOCK_SOUND, letterUrl('letter'), letterUrl('letter-cracked'), letterUrl('letter-mask'), getTheme('brainrot').stylesheet]) fetch(url).catch(() => {});
 }
 
 /** "Noice", only the first time this account switches Brainrot mode on (called from the Settings switch). */
@@ -370,6 +424,7 @@ export const actions = {
     ui.odds = game;
     ui.openModal = 'odds';
     ui.focusAfterRender = FIRST_BUTTON[game.name];
+    if (game.name === 'blackjack') preloadUnlock();
     if (game.name === 'blackjack') return startHand(app, game, run.hand);
     app.render();
   },

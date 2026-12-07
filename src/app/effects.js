@@ -101,7 +101,8 @@ export async function playEffect(event) {
   later(finish, Math.max(...effect.clips.map((clip) => (clip.startAt || 0) + clip.duration)));
 }
 
-function shake() {
+/** Shake the whole app once. */
+export function shake() {
   const offsets = [0, -10, 9, -7, 5, -3, 0];
   document.getElementById('app').animate(
     offsets.map((x, i) => ({ transform: `translate(${x}px, ${i % 2 ? x / 2 : -x / 2}px)` })),
