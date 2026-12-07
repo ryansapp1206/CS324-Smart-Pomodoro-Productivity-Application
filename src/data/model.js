@@ -33,7 +33,7 @@ const DEFAULT_CONTENT = getEcosystem(DEFAULT_MODE).defaults;
 
 export const DEFAULT_SETTINGS = {
   durations: { focus: 25, shortBreak: 5, longBreak: 15 },
-  alertSound: false,
+  alertSound: true,
   deadlineReminders: true,
   theme: DEFAULT_CONTENT.theme,
   soundPack: DEFAULT_CONTENT.soundPack,
