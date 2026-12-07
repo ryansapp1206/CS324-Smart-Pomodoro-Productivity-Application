@@ -96,6 +96,7 @@ export function renderToasts(app) {
           <div class="toast" role="status">
             ${toast.iconName ? `<span class="toast-icon" aria-hidden="true">${icon(toast.iconName)}</span>` : ''}
             <span class="msg">${toast.message}</span>
+            ${toast.action ? actionButton(toast.action.name, toast.action.label, { arg: toast.action.arg, className: 'toast-action' }) : ''}
             <button type="button" class="icon-btn" data-action="closeToast" data-arg="${toast.id}"
               aria-label="${t('common.close')}">${icon('x')}</button>
           </div>`

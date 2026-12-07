@@ -1,4 +1,4 @@
-# 🧠 Brainrot Brain Dump
+# Brainrot Brain Dump
 
 Throw any idea in here: themes, features, shop items, whatever. No idea is too cooked.
 Add a bullet under the right section and put your name at the end so we know who to ask.
@@ -12,32 +12,31 @@ Already in the prototype (no need to re-suggest):
 
 ---
 
-## 🎨 Themes
+## Themes
 
-- Jynxzi(Cashton)
-- Skibidi(Cashton)
-- John Pork Universe of Characters(Cashton, ask me about this one so I can explain)
-- Huss Huss Huss(Cashton)
+- Jynxzi (Cashton)
+- Skibidi (Cashton)
+- John Pork Universe of Characters (Cashton, ask me about this one so I can explain)
+- Huss Huss Huss (Cashton)
 
-## 🔊 Sound packs
+## Sound packs
 
-- "Bahlright" - Jynxzi(Cashton)
-- "Huss Huss Huss"(Cashton)
+- "Bahlright" - Jynxzi (Cashton)
+- "Huss Huss Huss" (Cashton)
 
-## 🖼️ Profile pictures
+## Profile pictures
 
-- Skibidi Toilet(Cashton)
-- John Pork Universe of Characters(Cashton, ask me about this one so I can explain)
-- 
+- Skibidi Toilet (Cashton)
+- John Pork Universe of Characters (Cashton, ask me about this one so I can explain)
 
-## 🛍️ Other shop items
+## Other shop items
 
 -
 
-## ⚙️ Features
+## Features
 
-- Leaderboard, like Duolingo(Cashton)
+- Leaderboard, like Duolingo (Cashton)
 
-## 🧪 Unhinged / maybe later
+## Unhinged / maybe later
 
 -

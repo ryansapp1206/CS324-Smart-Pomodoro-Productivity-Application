@@ -52,7 +52,7 @@ test('UT-15 normalizeSettings fills missing values and falls back on unknown one
   assert.equal(result.durations.focus, 30);
   assert.equal(result.durations.shortBreak, DEFAULT_SETTINGS.durations.shortBreak);
   assert.equal(result.accent, DEFAULT_SETTINGS.accent);
-  assert.equal(result.alertSound, false);
+  assert.equal(result.alertSound, true);
   assert.deepEqual(normalizeSettings(), normalizeSettings({}));
 });
 

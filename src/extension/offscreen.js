@@ -7,9 +7,10 @@
    ===================================================================== */
 
 import { setMode } from '../core/theme-engine.js';
-import { playPackEvent } from '../audio/player.js';
+import { playPackEvent, setOutputLevel } from '../audio/player.js';
 
-function play({ packId, event, mode }) {
+function play({ packId, event, mode, volume }) {
+  setOutputLevel({ alertSound: true, volume: Number(volume) });
   setMode(mode); // sound packs belong to an ecosystem
   playPackEvent(packId, event);
 }
@@ -18,5 +19,7 @@ const first = new URLSearchParams(location.search);
 if (first.has('event')) play(Object.fromEntries(first));
 
 chrome.runtime.onMessage.addListener((message) => {
-  if (message?.target === 'offscreen' && message.type === 'play') play(message);
+  if (message?.target !== 'offscreen') return;
+  if (message.type === 'play') play(message);
+  if (message.type === 'level') setOutputLevel(message);
 });

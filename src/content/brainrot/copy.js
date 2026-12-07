@@ -9,7 +9,7 @@
 
 export default {
   // App
-  'app.name': 'Brainrot Pomodoro',
+  'app.name': 'Brainrot RAModoro',
   'app.tagline': 'Lock in. Touch grass. Repeat.',
   // Timer modes
   'mode.focus': 'Lock In',
@@ -24,7 +24,6 @@ export default {
   'tab.stats': 'Aura',
   // Accounts
   'auth.login.title': 'Welcome back, chat',
-  'auth.login.sub': 'Log in so you can lock in.',
   'auth.err.generic': 'Email or password is incorrect. Not very sigma of us. Try again.',
   'auth.register.title': 'Join the brainrot',
   'auth.register.sub': 'Your quests, streaks and aura sync to every browser you sign in on.',

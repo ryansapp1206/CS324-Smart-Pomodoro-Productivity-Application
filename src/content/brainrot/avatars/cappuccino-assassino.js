@@ -6,7 +6,7 @@ export default {
   name: 'Cappuccino Assassino',
   description: 'Silent, deadly, extra foam.',
   price: 150,
-    image: new URL('./cappuccino assassino.jpg', import.meta.url).href,
+  image: new URL('./cappuccino assassino.jpg', import.meta.url).href,
   icon: 'zap', // from src/core/icons.js
   color: '#bcaaa4', // badge background
 };

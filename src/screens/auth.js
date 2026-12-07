@@ -4,7 +4,7 @@
    ===================================================================== */
 
 import { escapeHtml } from '../core/utils.js';
-import { icon, spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
+import { spinnerHtml, TOMATO_LOGO } from '../core/icons.js';
 import { t, decoration } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
 import { isValidEmail, PASSWORD_MIN, DISPLAY_NAME_MAX, RESET_LINK_MINUTES } from '../data/model.js';
@@ -90,21 +90,13 @@ function passwordHint(length) {
 
 /* ------------------------------ Screens ------------------------------ */
 
-// Log in form (req 1.2), with the demo account hint on the local backend.
+// Log in form (req 1.2).
 function loginScreen(app) {
   const notice = app.ui.notice ? banner('success', 'check', app.ui.notice) : '';
-  // The local backend adds the demo account (src/data/demo-data.js) on every device.
-  const demoHint =
-    data.backendKind === 'local'
-      ? `<div class="demo-hint">${icon('info')}<div>
-           <div>${t('auth.demoHint', { email: DEMO_USER.email, password: DEMO_USER.password })}</div>
-           ${actionButton('fillDemoAccount', t('auth.useDemo'), { className: 'btn-link' })}
-         </div></div>`
-      : '';
   return `
     <form data-form="login" novalidate>
-      <h1>${t('auth.login.title')}</h1>
-      <p class="auth-sub">${t('auth.login.sub')}</p>
+      <h1>${t('auth.login.title', { app: t('app.name') })}</h1>
+      <p class="auth-sub">${t('app.tagline')}</p>
       ${notice}
       ${formErrorBanner(app)}
       ${authField(app, 'auth.email', 'email', 'email', { autocomplete: 'username' })}
@@ -117,7 +109,6 @@ function loginScreen(app) {
         ${t('auth.noAccount')}
         ${actionButton('goToAuthScreen', t('auth.createLink'), { arg: 'register', className: 'btn-link' })}
       </p>
-      ${demoHint}
     </form>`;
 }
 
@@ -207,8 +198,6 @@ export function renderAuthScreens(app) {
     <div class="auth">
       <div class="auth-brand">
         ${TOMATO_LOGO}
-        <div class="auth-name">${t('app.name')}</div>
-        <div class="auth-tag">${t('app.tagline')}</div>
         ${decoration('header-accent')}
       </div>
       ${screen(app)}

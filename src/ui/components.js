@@ -165,6 +165,15 @@ export function sessionCountBadge(count) {
   return `<span class="session-count"><span aria-hidden="true">${icon('timer')}${count}</span><span class="sr-only">${sessionCountText(count)}</span></span>`;
 }
 
+/** The "Complete" button on a task (Tasks list and Timer screen). */
+export function completeTaskButton(task) {
+  return actionButton('completeTask', t('tasks.complete'), {
+    arg: task.id,
+    className: 'btn btn-sm complete-btn',
+    ariaLabel: t('tasks.markDone', { title: task.title }),
+  });
+}
+
 /** Priority, due date, focus sessions and "current" markers under a task title. */
 export function taskMeta(task, sessionCount, isCurrent) {
   const parts = [];

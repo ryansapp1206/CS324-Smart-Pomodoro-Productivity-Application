@@ -1,19 +1,16 @@
 /* =====================================================================
    SAVING CHANGES
-   Every change follows the same steps:
-     1. apply()   update the screen straight away
-     2. remote()  save it through src/data/
-     3. success → "Synced"; failure → revert(), show the error with Retry (req 6.5)
+   Every change follows: apply() → remote() → success "Synced" or failure revert() + Retry.
    ===================================================================== */
 
 import { writeCache, logout } from './account.js';
 
 /**
  * options:
- *   remote   () => Promise    the data call, e.g. () => data.saveTask(task)
- *   apply    () => void       optional local change shown before the save finishes
- *   revert   () => void       optional undo of apply() if the save fails
- *   quiet    true             don't show the red banner (the caller shows the error itself)
+ *   remote   () => Promise    data call, e.g. () => data.saveTask(task)
+ *   apply    () => void       optional local change shown before save finishes
+ *   revert   () => void       optional undo of apply() if save fails
+ *   quiet    true             don't show red banner (caller shows error itself)
  * Returns { ok: true, value } or { ok: false, error }.
  */
 export async function saveChange(app, options) {

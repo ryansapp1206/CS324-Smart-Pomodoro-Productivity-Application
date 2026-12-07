@@ -21,6 +21,7 @@ import { createIdleTimer } from '../timer/rules.js';
 import { createUiState, taskFormSnapshot } from './state.js';
 import { createSettingsDraft, hasUnsavedSettings } from './settings-draft.js';
 import { applyAppearance } from './account.js';
+import { playEffect } from './effects.js';
 import { playSound } from '../services/sound.js';
 import { renderApp, renderToasts } from './render.js';
 import { emptySyncView } from './sync-client.js';
@@ -130,17 +131,20 @@ export class App {
     setTimeout(() => (this.announcer.textContent = message), 60);
   }
 
-  /** A short message at the bottom. iconName is from src/core/icons.js. */
-  toast(message, kind = 'info', iconName = '') {
-    const toast = { id: makeId(), message, kind, iconName };
+  /**
+   * A short message at the bottom. iconName is from src/core/icons.js.
+   * action: optional button { name, arg, label }, e.g. Undo. These toasts stay a little longer.
+   */
+  toast(message, kind = 'info', iconName = '', action = null) {
+    const toast = { id: makeId(), message, kind, iconName, action };
     this.toasts.push(toast);
-    // At most 3 on screen; the oldest goes first. Each one removes itself after 4 seconds.
+    // At most 3 on screen; the oldest goes first. Each one removes itself after a few seconds.
     if (this.toasts.length > 3) this.toasts.shift();
     this.renderToasts();
     setTimeout(() => {
       this.toasts = this.toasts.filter((other) => other.id !== toast.id);
       this.renderToasts();
-    }, 4000);
+    }, action ? 8000 : 4000);
   }
 
   // Ids of the achievements unlocked so far.
@@ -152,7 +156,10 @@ export class App {
   celebrateNewAchievements(before) {
     if (this.settings().showAchievements === false) return; // still tracked, just no pop-ups
     const after = this.achievementIds();
-    if ([...after].some((id) => !before.has(id))) playSound('achievement');
+    if ([...after].some((id) => !before.has(id))) {
+      playSound('achievement');
+      playEffect('achievement');
+    }
     for (const achievement of ACHIEVEMENTS) {
       if (after.has(achievement.id) && !before.has(achievement.id)) {
         const name = t('ach.' + achievement.id);

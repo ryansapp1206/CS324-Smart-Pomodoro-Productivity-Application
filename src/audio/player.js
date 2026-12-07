@@ -12,11 +12,25 @@ import { activeEcosystem } from '../core/theme-engine.js';
 // One shared AudioContext, created on the first click (browsers block creating
 // a running one before the user interacts with the page).
 let audioContext = null;
+let masterGain = null; // every synthesized note goes through this volume control
+let level = 1; // 0 (muted) to 1
+
+/** Set the volume of every sound, including one that's playing, from the Sound and Volume settings. */
+export function setOutputLevel({ alertSound, volume }) {
+  level = alertSound ? volume / 100 : 0;
+  if (masterGain) masterGain.gain.value = level;
+  if (current) current.audio.volume = level;
+}
 
 /** Browsers only allow sound after a click, so call this from a click handler. */
 export function unlockAudio() {
   try {
-    audioContext ??= new AudioContext();
+    if (!audioContext) {
+      audioContext = new AudioContext();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = level;
+      masterGain.connect(audioContext.destination);
+    }
     if (audioContext.state === 'suspended') audioContext.resume();
   } catch {
     /* no audio support: sounds are silently skipped */
@@ -46,7 +60,7 @@ export function playNotes(notes) {
       gain.gain.exponentialRampToValueAtTime(note.volume || 0.18, start + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
-      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.connect(gain).connect(masterGain);
       oscillator.start(start);
       oscillator.stop(start + duration + 0.05);
     }
@@ -70,6 +84,7 @@ export const SOUND_EVENTS = {
   breakEnd: 1, // a break finished
   smallWin: 1, // task done, item bought or equipped
   stopEarly: 2, // a session was stopped or reset before the end
+  click: 0, // any button; only for packs with their own click sound
 };
 
 /**
@@ -91,6 +106,7 @@ function playFile(url, priority = 1) {
   return new Promise((resolve) => {
     try {
       const audio = new Audio(url);
+      audio.volume = level;
       const done = () => {
         if (current && current.audio === audio) current = null;
         resolve();
@@ -120,7 +136,8 @@ function playNotesFor(pack, event) {
  */
 export function playPackEvent(packId, event) {
   const pack = findSoundPack(packId);
-  const priority = SOUND_EVENTS[event] || 1;
+  if (event === 'click' && !pack.files?.click) return; // most packs have no click sound
+  const priority = pack.priorities?.[event] ?? SOUND_EVENTS[event] ?? 1;
   // Recorded packs fall back to their `default` clip for events without their own file.
   const file = pack.files && (pack.files[event] || pack.files.default);
   if (current && !current.audio.ended) {
@@ -130,6 +147,11 @@ export function playPackEvent(packId, event) {
   }
   if (!pack.files) return playNotesFor(pack, event);
   if (file) playFile(file, priority);
+}
+
+/** Stop the audio file that's playing, if any. */
+export function stopSound() {
+  current?.audio.pause();
 }
 
 /** Kept for older callers: same as playPackEvent. */

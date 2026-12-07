@@ -1,11 +1,9 @@
 /* =====================================================================
    SYNC CLIENT (screen side)
-   The sync engine (src/sync/engine.js) runs with the services. The
-   screens:
-     - mirror what it writes to storage into app.sync
-     - ask it to check in often while the Devices screen is open or a
-       pairing is in progress (every 2 s), and now and then otherwise
-     - reload the account quietly when another device's changes arrive
+   Sync engine (src/sync/engine.js) runs with services. Screens:
+     - mirror storage changes into app.sync
+     - poll often while Devices screen open or pairing (every 2s), else 20s
+     - reload account quietly when other devices change data
    app.sync = { status, pairing, peers: [], config, device }
    ===================================================================== */
 
@@ -21,14 +19,14 @@ export function emptySyncView() {
   return { status: { service: 'unknown', nearby: [] }, pairing: null, peers: [], config: { ...DEFAULT_SYNC_CONFIG }, device: null };
 }
 
-/** The pairing as the screens may see it: no keys, and the code only on the device that shows it. */
+/** Pairing for screens: no keys, code only on the responder device. */
 function publicPairing(pairing) {
   if (!pairing) return null;
   const { id, role, stage, peer, account, attempts, accepted, confirmed, reason, expiresAt } = pairing;
   return { id, role, stage, peer, account, attempts: attempts || 0, accepted, confirmed, reason, expiresAt, code: role === 'responder' ? pairing.code : undefined };
 }
 
-/** Paired devices, without their keys. */
+/** Paired devices without keys. */
 function publicPeers(peers) {
   return Object.values(peers || {})
     .map(({ deviceId, name, host, pairedAt, lastSyncAt, lastError }) => ({ deviceId, name, host, pairedAt, lastSyncAt, lastError }))
@@ -57,7 +55,7 @@ async function readAll(app) {
   };
 }
 
-/** Only redraw when something on screen would change (not while it's mid-typing for nothing). */
+/** Redraw only if something visible changed. */
 function redraw(app, before) {
   if (JSON.stringify(app.sync) === before) return;
   app.render();
@@ -79,7 +77,7 @@ function watchPeers(app) {
   });
 }
 
-/** Call once at start-up, and again after signing in (for that account's paired devices). */
+/** Call at start-up, and after sign-in. */
 export async function listenToSync(app) {
   await readAll(app);
   lastDataChangeSeen = app.sync.status.dataChangedAt || 0;
@@ -90,7 +88,7 @@ export async function listenToSync(app) {
   storage.onChange(STORAGE_KEYS.syncStatus, (status) => {
     const before = JSON.stringify(app.sync);
     app.sync.status = status || emptySyncView().status;
-    // Another device's changes were merged in: reload, without the loading screen.
+    // Another device's changes arrived: reload quietly.
     const changedAt = app.sync.status.dataChangedAt || 0;
     if (changedAt > lastDataChangeSeen) {
       lastDataChangeSeen = changedAt;
@@ -102,7 +100,7 @@ export async function listenToSync(app) {
     const before = JSON.stringify(app.sync);
     const wasActive = isPairingActive(app);
     app.sync.pairing = publicPairing(pairing);
-    // A new request while the Devices screen is open: put the cursor where it's needed.
+    // Put cursor where needed if Devices screen or pairing opens.
     if (!wasActive && isPairingActive(app) && app.sync.pairing.stage === 'enter-code') app.ui.focusAfterRender = 'pairCode';
     if (app.sync.pairing?.stage === 'enter-code' && before.includes('"stage":"requested"')) app.ui.focusAfterRender = 'pairCode';
     redraw(app, before);
@@ -120,7 +118,7 @@ export async function listenToSync(app) {
   startPolling(app);
 }
 
-/** Check in with the sync service: fast while pairing or on the Devices screen. */
+/** Check in with sync service: fast while pairing/Devices, else slow. */
 function startPolling(app) {
   let lastCheck = 0;
   let checking = false;
@@ -134,13 +132,13 @@ function startPolling(app) {
     try {
       await syncCommand('tick');
     } catch {
-      /* the status in storage says what went wrong */
+      /* Status in storage shows errors. */
     }
     checking = false;
   }, 500);
 }
 
-/** Run a sync command from a button; returns { ok, value } or { ok: false, error }. */
+/** Run a sync command; returns { ok, value } or { ok: false, error }. */
 export async function runSync(command, ...args) {
   try {
     return { ok: true, value: await syncCommand(command, ...args) };

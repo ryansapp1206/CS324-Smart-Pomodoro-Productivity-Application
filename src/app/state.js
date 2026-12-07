@@ -22,7 +22,7 @@ export function createUiState() {
     shopCategory: 'theme', // theme | sound | avatar
     openMenuTaskId: null,
     openPopover: null, // sync | avatar
-    openModal: null, // taskForm | taskPicker
+    openModal: null, // taskForm | taskPicker | editTimes
     confirmDialog: null,
     taskForm: null,
     settingsDraft: null,

@@ -54,8 +54,19 @@ export default {
 
   copy: {
     'app.tagline': 'Lock in. Level up. Out-focus everyone.',
+    'mode.short': 'Mewing Break',
+    'mode.sub.focus': 'Looksmaxxing',
+    'timer.notCounted': 'Mogged by your own to-do list. Session not counted.',
+    'tasks.doneToast': '“{title}” got mogged.',
+    'alert.focusDone': 'Mogged.',
+    'alert.focusDoneLong': 'Four in a row. Brutal mog.',
+    'alert.toShort': 'Mew for {n} minutes.',
+    'alert.breakDone': 'Jaw set. Back to mogging.',
   },
-  decorations: {},
+  // Celebration: sharp red slashes (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="mogger"].
   stylesheet: new URL('./theme.css', import.meta.url).href,

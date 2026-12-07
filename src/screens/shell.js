@@ -1,8 +1,7 @@
 /* =====================================================================
    SIGNED-IN SHELL
    Everything around the current tab: header (sync status + account menu),
-   status banners, the tab bar, loading and error screens, and the
-   session-complete card's buttons.
+   status banners, the tab bar, loading/error screens, session-complete buttons.
    ===================================================================== */
 
 import { escapeHtml } from '../core/utils.js';
@@ -19,6 +18,8 @@ import { devicesScreen, pairingRequestBanner, syncErrorText } from './devices.js
 import { runSync } from '../app/sync-client.js';
 import { taskFormSheet } from './task-form.js';
 import { taskPickerDialog } from './task-picker.js';
+import { editTimesDialog } from './edit-times.js';
+import { muteButton } from './volume.js';
 import { unsavedSettingsBar } from './settings.js';
 
 /* ------------------------------ Header ------------------------------ */
@@ -44,7 +45,7 @@ function appHeader(app, { minimal = false } = {}) {
     <header class="hdr">
       ${decoration('header-accent')}
       <div class="logo">${TOMATO_LOGO}<span>${t('app.name')}</span></div>
-      ${minimal ? '' : syncButton}
+      ${minimal ? '' : muteButton(app) + syncButton}
       ${accountButton}
     </header>`;
 }
@@ -108,7 +109,7 @@ function deadlineBanner(app) {
   return banner('warn', 'bell', content, { trailing: closeBannerButton('deadline') });
 }
 
-/** Deadline reminder, failed save, finished sessions waiting to sync, and "showing cached data". */
+/** All status banners: pairing request, deadlines, failed save, pending sync, cached data. */
 function statusBanners(app) {
   let html = pairingRequestBanner(app) + deadlineBanner(app);
 
@@ -196,6 +197,7 @@ export function renderSignedIn(app) {
   let overlay = '';
   if (app.ui.openModal === 'taskForm') overlay = taskFormSheet(app);
   if (app.ui.openModal === 'taskPicker') overlay = taskPickerDialog(app);
+  if (app.ui.openModal === 'editTimes') overlay = editTimesDialog(app);
 
   return `
     <div class="app">

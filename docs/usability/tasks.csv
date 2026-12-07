@@ -1,0 +1,36 @@
+participant,task,outcome,seconds,errors,notes
+P1,T1 Register,success,25,0,
+P1,T2 Add task,success,49,0,
+P1,T3 Set focus length,success,101,0,some difficultry finding where to change the focus length
+P1, T4 Start session for the task, success,23
+P1, T5 Find completed-session count, success,20
+P1, T6 Mark the task done, success,28
+P1, T7 Sign out, success,4
+P2,T1 Register,success,25,0,
+P2,T2 Add task,success,20,0,
+P2,T3 Set focus length,success,45,1,got stuck adjusting timer settings
+P2,T4 Start session for the task,success,1,0,
+P2,T5 Find completed-session count,success,3,0,
+P2,T6 Mark the task done,success,5,0,
+P2,T7 Sign out,success,8,0,
+P3,T1 Register,success,25,0,
+P3,T2 Add task,success,10,0,
+P3,T3 Set focus length,success,30,0,got stuck adjusting timer settings
+P3,T4 Start session for the task,success,1,0,
+P3,T5 Find completed-session count,success,1,0,
+P3,T6 Mark the task done,success,4,0,
+P3,T7 Sign out,success,4,0,
+P4,T1 Register,success,30,0,
+P4,T2 Add task,success,10,0,
+P4,T3 Set focus length,success,5,0,
+P4,T4 Start session for the task,success,1,0,
+P4,T5 Find completed-session count,success,1,0,
+P4,T6 Mark the task done,success,2,0,
+P4,T7 Sign out,success,3,0,
+P5,T1 Register,success,45,0,
+P5,T2 Add task,success,47,0,got stuck creating a task
+P5,T3 Set focus length,success,8,0,
+P5,T4 Start session for the task,success,2,0,
+P5,T5 Find completed-session count,success,1,0,
+P5,T6 Mark the task done,success,2,0,
+P5,T7 Sign out,success,2,0,

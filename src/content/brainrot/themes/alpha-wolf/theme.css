@@ -1,5 +1,23 @@
 /* Alpha Wolf theme-only styles. Every rule is scoped to this theme. */
 
+/* Celebration: full moon pulse. */
+[data-theme="alpha-wolf"] .deco-celebration {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, #8fb0f0);
+  box-shadow: 0 0 20px rgba(143, 176, 240, 0.6);
+  animation: alpha-moon-pulse 3s ease-in-out infinite;
+}
+@keyframes alpha-moon-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); box-shadow: 0 0 20px rgba(143, 176, 240, 0.6); }
+  50% { opacity: 1; transform: scale(1.05); box-shadow: 0 0 40px rgba(143, 176, 240, 0.9); }
+}
+[data-reduce-motion="true"][data-theme="alpha-wolf"] .deco-celebration,
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="alpha-wolf"] .deco-celebration { animation: none; }
+}
+
 /* Moonlit logo. */
 [data-theme="alpha-wolf"] .logo span {
   background: linear-gradient(90deg, #8fb0f0, #e8edf7);

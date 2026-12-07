@@ -10,9 +10,10 @@ import { escapeHtml } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { t, applyTheme } from '../core/theme-engine.js';
 import * as data from '../data/index.js';
-import { SETTING_FOR_KIND, equippedId, findShopItem, itemKey, ownsItem, shopItems } from '../shop/catalog.js';
+import { SETTING_FOR_KIND, equippedId, findShopItem, itemKey, matchingSound, ownsItem, shopItems } from '../shop/catalog.js';
 import { playPackEvent, previewSoundPack } from '../audio/player.js';
 import { playSound } from '../services/sound.js';
+import { playEffect, preloadEffects } from '../app/effects.js';
 import { saveChange } from '../app/saving.js';
 import { shareSettings } from '../app/account.js';
 import { createSettingsDraft } from '../app/settings-draft.js';
@@ -91,6 +92,14 @@ function shopItemRow(app, item, balance, equipped) {
     </li>`;
 }
 
+/** The button on the "equipped" toast that offers the theme's matching sounds, or null if there's nothing to offer. */
+function matchingSoundOffer(app, themeId) {
+  const sound = matchingSound(themeId);
+  if (!sound || equippedId(app.settings(), 'sound') === sound.id) return null;
+  if (ownsItem(app.data.purchases, 'sound', sound.id)) return { name: 'equipItem', arg: itemKey('sound', sound.id), label: t('shop.useSounds') };
+  return { name: 'openShop', arg: 'sound', label: t('shop.getSounds') };
+}
+
 // Button handlers for the Shop.
 export const actions = {
   // Go to the Shop, optionally on a category (e.g. from Profile → "Change picture").
@@ -134,6 +143,7 @@ export const actions = {
         // Buying a sound pack plays its own signature sound; anything else is a small win.
         if (kind === 'sound') playPackEvent(id, 'sessionEnd');
         else playSound('smallWin');
+        playEffect('purchase');
         const message = item.comingSoon ? t('currency.boughtSoon', { name: item.name }) : t('currency.bought', { name: item.name });
         app.toast(message, 'success', 'coins');
         app.render();
@@ -172,7 +182,10 @@ export const actions = {
     if (app.ui.settingsDraft) app.ui.settingsDraft = createSettingsDraft(app.settings());
     if (kind === 'sound') previewSoundPack(id);
     else playSound('smallWin');
-    app.toast(t('currency.equippedToast', { name: item.name }), 'success');
+    if (kind === 'theme') preloadEffects(); // so a new theme's animations are ready when they're needed
+    // Equipping something else makes an earlier offer out of date.
+    app.toasts = app.toasts.filter((toast) => !['equipItem', 'openShop'].includes(toast.action?.name));
+    app.toast(t('currency.equippedToast', { name: item.name }), 'success', '', kind === 'theme' ? matchingSoundOffer(app, id) : null);
     app.render();
   },
 };

@@ -170,6 +170,23 @@
   font-weight: 600;
 }
 
+/* ---- Theme effects (src/app/effects.js) ---- */
+.effects-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.effect-clip {
+  position: absolute;
+  inset: 0;
+  background: 58% bottom / cover no-repeat;
+}
+.effect-clip.tile {
+  background: center / 100% auto repeat-y;
+}
+
 /* ---- Alerts and toasts ---- */
 .toast-layer {
   position: absolute;
@@ -212,6 +229,17 @@
 }
 .toast .msg {
   flex: 1;
+}
+.toast-action {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 .toast .icon-btn {
   color: inherit;

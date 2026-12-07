@@ -54,8 +54,14 @@ export default {
 
   copy: {
     'app.tagline': 'Six. Seven. Lock in.',
+    'alert.focusDone': 'SIX SEVENNNN',
+    'alert.focusDoneLong': 'SIX SEVEN! SIX SEVEN! SIX SEVEN! SIX SEVEN!',
+    'timer.notCounted': 'Session not counted. That was a four, maybe a five.',
   },
-  decorations: {},
+  // Celebration: bouncy confetti numbers (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"><span class="six">6</span><span class="seven">7</span></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="six-seven"].
   stylesheet: new URL('./theme.css', import.meta.url).href,

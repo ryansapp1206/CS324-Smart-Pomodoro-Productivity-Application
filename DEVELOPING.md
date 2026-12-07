@@ -1,4 +1,4 @@
-# Pomodoro app: developer guide
+# RAModoro: developer guide
 
 This is the app itself: a plain website hosted on GitHub Pages. The clickable prototype stays in `design/prototype/` and isn't used by the app.
 

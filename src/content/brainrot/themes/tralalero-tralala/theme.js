@@ -54,8 +54,18 @@ export default {
 
   copy: {
     'app.tagline': 'Dive deep. Stay locked in.',
+    'mode.long': 'Beach Break',
+    'timer.shortInfo': '{n} of 4 lock-ins done · Beach Break after 4',
+    'timer.longInfo': 'Full set cooked. Hit the beach.',
+    'timer.notCounted': 'Session not counted. Tralalalelo.',
+    'alert.focusDone': 'Tralalero Tralala!',
+    'alert.toLong': 'Hit the beach for {n} minutes.',
+    'alert.breakDone': 'Lace up. Back in the water.',
   },
-  decorations: {},
+  // Celebration: wave animation (decorated in theme.css).
+  decorations: {
+    celebration: () => `<div class="deco-celebration"></div>`,
+  },
 
   // Theme-only CSS, scoped under [data-theme="tralalero-tralala"].
   stylesheet: new URL('./theme.css', import.meta.url).href,

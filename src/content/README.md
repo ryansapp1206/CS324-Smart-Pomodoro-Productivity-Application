@@ -49,6 +49,7 @@ Every item has `id`, `name`, `description` and `price` (in the shared currency, 
 | `copy` | Optional overrides on top of the ecosystem's `copy` |
 | `decorations` | `{ slot: () => 'html' }` for the slots `header-accent`, `timer-background`, `timer-overlay`, `empty-state-art`, `celebration`, `achievement-badge-frame` |
 | `stylesheet` | `new URL('./theme.css', import.meta.url).href` to load theme-only CSS. Scope every rule under `[data-theme="<id>"]` |
+| `effects` | Animations over the app for `sessionEnd`, `setComplete`, `achievement` and `purchase` (see `src/app/effects.js` and the MLG theme) |
 | `comingSoon` + `swatch` | Sell the theme in the Shop before it's built. Remove both when it's finished |
 
 Rules for every theme:

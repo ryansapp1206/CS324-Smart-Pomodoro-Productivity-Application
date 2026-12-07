@@ -16,6 +16,7 @@ import * as rules from '../timer/rules.js';
 import { sessionEndMessage } from '../timer/messages.js';
 import { checkSessionEnd, handleTimerCommand } from '../services/index.js';
 import { updateTabTitle } from '../services/notify.js';
+import { playEffect } from './effects.js';
 import { mergeSessions, writeCache } from './account.js';
 import { refreshDevConsole } from '../dev/console.js';
 
@@ -133,6 +134,7 @@ function showSessionAlert(app, alert) {
     markAlertSeen();
   }
   if (alert.finishedMode === 'focus') {
+    playEffect(alert.nextMode === 'long' ? 'setComplete' : 'sessionEnd');
     app.toast(t('currency.earned', { n: REWARDS.focusSession }), 'success', 'coins');
   }
   app.announce(`${title} ${body}`);

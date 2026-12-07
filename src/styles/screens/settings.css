@@ -185,3 +185,27 @@
   display: flex;
   gap: 6px;
 }
+
+/* ---- Volume ---- */
+.range {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.vol-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.vol-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}

@@ -1,17 +1,9 @@
 /* =====================================================================
    LOCAL BACKEND
-   Accounts and data are kept on this device: in the extension's storage,
-   or in localStorage on the website. Nothing is sent anywhere except to
-   devices you pair yourself over your local network (src/sync/).
-
-   Each record carries what syncing needs to merge two devices safely:
-     tasks       updatedAt (newest edit wins), and deletedTasks
-                 { id: deletedAt } so a deletion spreads instead of the
-                 other device bringing the task back
-     sessions    kept by id, never edited, so merging is a union
-     purchases   kept by itemId (one purchase per item)
-     settings    settingsUpdatedAt (newest save wins)
-     name        profileUpdatedAt (newest change wins)
+   Accounts and data kept on this device (extension storage or localStorage).
+   Nothing sent anywhere except to paired devices over LAN (src/sync/).
+   Records carry sync metadata: tasks use updatedAt + deletedTasks,
+   sessions are union by id, purchases by itemId, settings/name use timestamps.
    ===================================================================== */
 
 import { storage, STORAGE_KEYS } from '../core/storage.js';
@@ -37,9 +29,9 @@ import { mergeSnapshots, sanitizeSnapshot } from '../sync/merge.js';
 import { DEMO_USER, createDemoData } from './demo-data.js';
 
 const BACKEND = 'local';
-const LEGACY_DEMO_USER_ID = 'u_demo'; // the prototype's demo account, not carried over (a fresh one is added below)
+const LEGACY_DEMO_USER_ID = 'u_demo'; // prototype's demo account (not carried over)
 
-/** PBKDF2, so a copied storage file is slow to guess passwords from. */
+/** PBKDF2 with 150k iterations, so copied storage is slow to brute-force. */
 async function hashPassword(password, salt) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', encoder.encode(String(password)), 'PBKDF2', false, ['deriveBits']);
@@ -70,7 +62,7 @@ function emptyAccount() {
   };
 }
 
-/** Older saves (from the prototype's mock backend) are moved over once, without its demo account. */
+/** Migrate old mock-backend data (once, without its demo account). */
 async function migrateLegacy() {
   const legacy = await storage.get(STORAGE_KEYS.legacyMockCloud);
   if (!legacy) return null;
@@ -90,10 +82,7 @@ async function migrateLegacy() {
   return store;
 }
 
-/**
- * Adds the demo account (src/data/demo-data.js) to the store if no account
- * uses the demo email yet. Returns true if it was added.
- */
+/** Adds the demo account if no account uses the demo email yet. */
 async function addDemoAccount(store) {
   if (store.users[DEMO_USER.email]) return false;
   const salt = newSalt();
@@ -115,7 +104,7 @@ async function loadStore() {
   return store;
 }
 
-/** What the app may know about a user (never the password hash). */
+/** Public user info (never the password hash). */
 function publicUser(user) {
   return { id: user.id, email: user.email, displayName: user.displayName, createdAt: user.createdAt };
 }
@@ -126,7 +115,7 @@ async function currentUserId() {
   return auth.user.id;
 }
 
-/** Run `change(account, store, user)` on the signed-in account, save, and return its result. */
+/** Run `change(account, store, user)` on the signed-in account, save, return result. */
 async function withAccount(change, { save = true } = {}) {
   const userId = await currentUserId();
   const store = await loadStore();
@@ -178,7 +167,7 @@ export async function signIn(email, password) {
     throw new DataError('invalid-credentials', 'auth.err.generic');
   }
   if (user.legacyHash) {
-    // Upgrade the old password hash now that we know the password.
+    // Upgrade legacy hash now that we know the password.
     user.salt = newSalt();
     user.passwordHash = await hashPassword(password, user.salt);
     delete user.legacyHash;
@@ -262,7 +251,7 @@ export async function getCurrentUser() {
   const auth = await storage.get(STORAGE_KEYS.auth);
   if (auth && auth.backend === BACKEND) return auth.user;
   if (auth && auth.backend === 'mock') {
-    await loadStore(); // moves the old data over and updates the sign-in
+    await loadStore(); // migrates old data and updates sign-in
     const upgraded = await storage.get(STORAGE_KEYS.auth);
     return upgraded && upgraded.backend === BACKEND ? upgraded.user : null;
   }
@@ -305,7 +294,7 @@ export function deleteTask(id) {
 
 /* ------------------------------- Sessions ------------------------------- */
 
-/** Saving the same session id twice keeps one copy, so retries are safe. */
+/** Deduplicates by session id, so retries are safe. */
 export function recordSession(input) {
   return withAccount((account) => {
     const session = prepareSession(input);
@@ -364,15 +353,12 @@ function snapshotOf(account, user) {
   });
 }
 
-/** Everything the signed-in account has, in the form devices exchange. */
+/** Signed-in account's data in the form devices exchange. */
 export function exportSnapshot() {
   return withAccount((account, store, user) => snapshotOf(account, user), { save: false });
 }
 
-/**
- * Merge another device's snapshot into the signed-in account.
- * Returns { snapshot: the merged result, changed: whether anything here changed }.
- */
+/** Merge another device's snapshot into the signed-in account. */
 export function importSnapshot(remote) {
   return withAccount(async (account, store, user) => {
     const local = snapshotOf(account, user);

@@ -42,7 +42,7 @@
   display: flex;
   gap: 6px;
   align-items: flex-start;
-  padding: 8px 4px 8px 6px;
+  padding: 8px 4px 8px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -87,6 +87,13 @@
   background: var(--success);
   border-color: var(--success);
   color: var(--surface);
+}
+.complete-btn {
+  flex: 0 0 auto;
+  background: transparent;
+}
+.task.done {
+  padding-left: 6px;
 }
 .task-main {
   flex: 1;

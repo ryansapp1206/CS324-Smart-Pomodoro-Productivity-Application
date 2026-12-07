@@ -1,13 +1,9 @@
 /* =====================================================================
    DEV CONSOLE (development only, remove or keep hidden before release)
-   A small panel for testing faster: timer speed (1×, 10×, 60×) and
-   "End session now".
-   - Available to the demo account (src/data/demo-data.js), or to every
-     account when CONFIG.devTools is true (src/config.js).
-   - Hidden until opened: add ?dev to the address, or press Ctrl+Shift+D.
-     It closes by itself when you log out of the demo account.
-   Everything it does goes through the timer service's dev commands
-   (setSpeed, endNow in src/services/timer-service.js).
+   Timer speed control (1×, 10×, 60×) and "End session now".
+   Available to demo account or when CONFIG.devTools is true.
+   Opened via ?dev query param or Ctrl+Shift+D. Closes on demo logout.
+   Uses timer service dev commands (setSpeed, endNow in timer-service.js).
    ===================================================================== */
 
 import { icon } from '../core/icons.js';
@@ -18,9 +14,9 @@ import { DEMO_USER } from '../data/demo-data.js';
 // 60× turns each timer minute into one real second.
 const SPEEDS = [1, 10, 60];
 let panel = null;
-let openWhenAllowed = false; // ?dev in the address: open once the demo account is signed in
+let openWhenAllowed = false; // ?dev in URL: open once demo account is signed in
 
-/** The demo account always gets the console; other accounts only when CONFIG.devTools is on. */
+/** Demo account always gets the console; others only when CONFIG.devTools is on. */
 function isAllowed(app) {
   return CONFIG.devTools || Boolean(app.user && app.user.id === DEMO_USER.id);
 }
@@ -85,10 +81,7 @@ async function onClick(app, event) {
   draw(app);
 }
 
-/**
- * Keep the panel in step with the app: called after every render and timer
- * change. Opens it for ?dev once allowed, and closes it after logging out.
- */
+/** Keep panel in sync: opens for ?dev once allowed, closes after demo logout. */
 export function refreshDevConsole(app) {
   if (panel && !isAllowed(app)) return close();
   if (!panel && openWhenAllowed && isAllowed(app)) {
