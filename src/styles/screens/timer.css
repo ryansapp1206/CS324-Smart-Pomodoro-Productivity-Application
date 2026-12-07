@@ -198,3 +198,22 @@
     display: none;
   }
 }
+
+/* A bigger clock where there's room for it. Short windows and the extension popup keep the normal size. */
+@media (min-height: 720px) {
+  .ring-wrap {
+    width: 256px;
+    height: 256px;
+    margin: 18px auto 8px;
+  }
+  .time {
+    font-size: 62px;
+    letter-spacing: -2px;
+  }
+  .mode-label {
+    font-size: 15px;
+  }
+  .edit-times-link {
+    bottom: 44px;
+  }
+}
