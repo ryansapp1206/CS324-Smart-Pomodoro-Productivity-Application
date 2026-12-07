@@ -131,5 +131,6 @@ export const STORAGE_KEYS = {
   syncPairing: 'syncPairing', // the device pairing in progress
   syncPeers: (userId) => `syncPeers:${userId}`, // devices paired with this account, with their keys
   odds: (userId) => `odds:${userId}`, // easter egg run in progress: { wins, hand } (src/screens/odds.js)
+  noicePlayed: (userId) => `noicePlayed:${userId}`, // true once Brainrot mode has been switched on (src/screens/odds.js)
   cache: (userId) => `cache:${userId}`, // last data loaded from the backend, shown if loading fails
 };

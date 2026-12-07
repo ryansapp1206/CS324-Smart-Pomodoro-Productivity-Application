@@ -25,6 +25,7 @@ import * as data from '../data/index.js';
 import { GAMES, POCKETS, dealHand, flipCoin, handTotal, hit, pocketColor, spinWheel, stand } from '../odds/rules.js';
 import { BRAINROT_GRANT, hasBrainrotUnlock } from '../shop/progress.js';
 import { playSound } from '../services/sound.js';
+import { playClip } from '../audio/player.js';
 import { saveChange } from '../app/saving.js';
 import { actionButton } from '../ui/components.js';
 
@@ -43,6 +44,8 @@ export const setRigged = (isOn) => (rigged = isOn);
 const motionReduced = () =>
   document.documentElement.dataset.reduceMotion === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const resumeAt = (startedAt) => `animation-delay:${startedAt - Date.now()}ms`;
+const UNLOCK_SOUND = new URL('../odds/unlock.mp3', import.meta.url).href;
+const NOICE_SOUND = new URL('../odds/noice.mp3', import.meta.url).href;
 const currentGame = (app) => GAMES[app.data.oddsWins || 0];
 
 /* ------------------------------ Header ------------------------------ */
@@ -321,9 +324,17 @@ function celebrate(app, game) {
   Object.assign(game, { phase: 'unlocked', startedAt: Date.now() });
   app.ui.openModal = 'odds';
   app.ui.focusAfterRender = 'openBrainrotSetting:';
-  playSound('achievement');
+  playClip(UNLOCK_SOUND);
   app.announce(`${t('odds.won.title')} ${t('odds.won.body')} ${t('odds.won.where')}`);
   app.render();
+}
+
+/** "Noice", only the first time this account switches Brainrot mode on (called from the Settings switch). */
+export async function playFirstBrainrotSound(app) {
+  const key = STORAGE_KEYS.noicePlayed(app.user.id);
+  if (await storage.get(key)) return;
+  await storage.set(key, true);
+  playClip(NOICE_SOUND);
 }
 
 /* ------------------------------ Actions ------------------------------ */

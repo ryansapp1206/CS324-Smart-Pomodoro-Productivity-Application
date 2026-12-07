@@ -25,6 +25,7 @@ import {
 } from '../app/settings-draft.js';
 import { requestNotificationPermission } from '../services/index.js';
 import { actionButton, swatchHtml, switchRow } from '../ui/components.js';
+import { playFirstBrainrotSound } from './odds.js';
 
 // Same preview colors as the Shop (src/shop/catalog.js).
 const THEME_SWATCH_TOKENS = ['bg', 'surface', 'mode-focus', 'mode-short', 'mode-long'];
@@ -352,6 +353,7 @@ export const liveUpdates = {
     setMode(draft.mode);
     applyTheme(equippedId(draft, 'theme'));
     app.render();
+    if (isOn) playFirstBrainrotSound(app);
   },
   /** Switches: reduce motion previews straight away; others show or hide fields. */
   render(app, value, input) {

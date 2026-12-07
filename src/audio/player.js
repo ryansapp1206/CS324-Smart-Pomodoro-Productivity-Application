@@ -149,6 +149,13 @@ export function playPackEvent(packId, event) {
   if (file) playFile(file, priority);
 }
 
+/** Play one audio file that isn't part of a sound pack (the easter egg). It replaces whatever is playing, and is silent when muted. */
+export function playClip(url) {
+  if (!level) return;
+  stopSound();
+  playFile(url, SOUND_EVENTS.achievement);
+}
+
 /** Stop the audio file that's playing, if any. */
 export function stopSound() {
   current?.audio.pause();
