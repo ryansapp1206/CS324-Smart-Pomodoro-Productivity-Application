@@ -72,6 +72,8 @@ export const BASE_COPY = {
   'auth.reset.submit': 'Save new password',
   'auth.reset.busy': 'Saving…',
   'auth.err.pwMatch': 'The passwords don’t match. Type the same password in both fields.',
+  'auth.err.resetLink': 'That reset link has expired or was already used. Enter your email to get a new one.',
+  'auth.err.sendFailed': 'We couldn’t send the email. Check your connection and try again.',
   'auth.reset.done': 'Password updated. Log in with your new password.',
   // ---- Saving and sync ----
   'sync.synced': 'Synced',
