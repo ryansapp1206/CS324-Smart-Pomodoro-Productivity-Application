@@ -40,10 +40,12 @@
   font-family: var(--font-display);
   font-size: 20px;
   margin: 0 0 4px;
+  text-align: center;
 }
 .auth-sub {
   color: var(--text-muted);
   margin: 0 0 16px;
+  text-align: center;
 }
 .row-end {
   display: flex;
