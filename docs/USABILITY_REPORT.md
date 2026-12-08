@@ -115,7 +115,7 @@ Three changes were made after the testing sessions. None of them has been retest
 |--------|-----|--------|
 | Timer lengths can be edited from the Timer screen | U1 (P1, P2, P3 could not find where to change them) | [`4aa0dab`](https://github.com/ryansapp1206/CS324-Smart-Pomodoro-Productivity-Application/commit/4aa0dab) |
 | Complete button on the Timer and Tasks screens | P4 was confused about completing tasks (Section 6) | [`4e0aa90`](https://github.com/ryansapp1206/CS324-Smart-Pomodoro-Productivity-Application/commit/4e0aa90) |
-| Space starts, pauses or resumes the timer, and Tab no longer loses focus at the volume slider | Keyboard check after the Lighthouse run (Section 7) | Dec 7, 2026 |
+| Space starts, pauses or resumes the timer, and Tab no longer loses focus at the volume slider | Keyboard check after the Lighthouse run (Section 7) | [`f270bee`](https://github.com/ryansapp1206/CS324-Smart-Pomodoro-Productivity-Application/commit/f270bee) |
 
 ### Edit timer lengths from the Timer screen
 
