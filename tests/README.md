@@ -12,4 +12,4 @@ Needs Node.js 20 or newer. Nothing to install.
 | `integration/` | Sign-up/sign-in, saved data, shop purchases and device sync | Automatic, `npm test` and GitHub Actions |
 | `system/` | End-to-end scenarios on the deployed site | Manual, results recorded in `system/SYSTEM_TESTS.md` |
 
-Test IDs (UT-xx, IT-xx, ST-xx) appear in each test's name and in `docs/TEST_REPORT.md`.
+Test IDs (UT-xx, IT-xx, ST-xx) appear in each test's name and in `docs/test-report.md`.
