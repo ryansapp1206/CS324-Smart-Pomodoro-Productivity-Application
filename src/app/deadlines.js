@@ -20,9 +20,7 @@ export async function checkDeadlineBanner(app) {
   const today = toDayKey(new Date());
   const dueSoon = app
     .tasks()
-    .filter(
-      (task) => !task.completed && task.dueDate && [0, 1].includes(daysUntil(task.dueDate)) && remindedOn[task.id] !== today
-    );
+    .filter((task) => !task.completed && task.dueDate && [0, 1].includes(daysUntil(task.dueDate)) && remindedOn[task.id] !== today);
   if (!dueSoon.length) return;
 
   // Saved per task with today's date, so reopening the app today won't show them again.

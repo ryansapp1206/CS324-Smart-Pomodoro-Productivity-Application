@@ -61,7 +61,8 @@ function draw(app) {
   if (!panel) return;
   const speed = app.timer.speed || 1;
   const speedButtons = SPEEDS.map(
-    (value) => `<button type="button" data-dev="speed" data-value="${value}" aria-pressed="${speed === value}" aria-label="${value} times speed">${value}${icon('x', 'i i-glyph dev-times')}</button>`
+    (value) =>
+      `<button type="button" data-dev="speed" data-value="${value}" aria-pressed="${speed === value}" aria-label="${value} times speed">${value}${icon('x', 'i i-glyph dev-times')}</button>`
   ).join('');
   panel.innerHTML = `
     <div class="dev-head"><b>Dev console</b><button type="button" data-dev="close" aria-label="Close">${icon('x', 'i i-glyph')}</button></div>

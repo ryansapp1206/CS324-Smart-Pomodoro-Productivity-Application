@@ -70,11 +70,11 @@ export default {
 
   /** The sound pack the Shop suggests when a theme is equipped: theme id → sound pack id. */
   matchingSounds: {
-    'mlg': 'mlg',
+    mlg: 'mlg',
     'tung-tung-tung-sahur': 'tung-tung-tung-sahur',
     'tralalero-tralala': 'tralalero-tune',
     'alpha-wolf': 'alpha-howl',
-    'mogger': 'mogger-horn',
+    mogger: 'mogger-horn',
     'six-seven': 'six-seven-chime',
     'sigma-grindset': 'sigma-bass-drop',
   },

@@ -5,7 +5,7 @@ import { storage, STORAGE_KEYS } from '../../src/core/storage.js';
 import * as backend from '../../src/data/local-backend.js';
 import * as rules from '../../src/timer/rules.js';
 import { DEFAULT_SETTINGS } from '../../src/data/model.js';
-import { calculateStreaks, calculateProgress, unlockedAchievementIds, balanceOf } from '../../src/shop/progress.js';
+import { calculateStreaks, unlockedAchievementIds } from '../../src/shop/progress.js';
 import { captureEmails, codeFromEmail } from '../helpers/emails.js';
 
 async function clearStore() {
@@ -46,7 +46,7 @@ test('SYST-02: Login -> Task CRUD -> Settings Update', async () => {
   // Update one
   await backend.saveTask({ ...t1, title: 'Task A Updated', completed: true });
   tasks = await backend.getTasks();
-  assert.equal(tasks.find(t => t.id === t1.id).title, 'Task A Updated');
+  assert.equal(tasks.find((t) => t.id === t1.id).title, 'Task A Updated');
 
   // Delete one
   await backend.deleteTask(t2.id);
@@ -69,13 +69,13 @@ test('SYST-03: Sign-up -> Shop Purchase -> Apply Theme and Sound', async () => {
   }
   // Purchase a theme (first paid theme in catalog)
   const { shopItems } = await import('../../src/shop/catalog.js');
-  const paidThemes = shopItems('theme').filter(item => item.price > 0);
-  const paidSounds = shopItems('sound').filter(item => item.price > 0);
+  const paidThemes = shopItems('theme').filter((item) => item.price > 0);
+  const paidSounds = shopItems('sound').filter((item) => item.price > 0);
   assert.ok(paidThemes.length > 0, 'should have paid themes');
   assert.ok(paidSounds.length > 0, 'should have paid sounds');
 
   // Find cheapest paid theme
-  const cheapestTheme = paidThemes.reduce((a, b) => a.price < b.price ? a : b);
+  const cheapestTheme = paidThemes.reduce((a, b) => (a.price < b.price ? a : b));
   // Buy cheapest theme
   await backend.purchase(`theme:${cheapestTheme.id}`, cheapestTheme.price);
   // Buy first paid sound
@@ -205,10 +205,7 @@ test('SYST-08: Password Reset Flow', async () => {
 
   // Old password should fail
   await backend.signOut();
-  await assert.rejects(
-    backend.signIn('syst08@example.com', 'oldPassword123'),
-    { code: 'invalid-credentials' }
-  );
+  await assert.rejects(backend.signIn('syst08@example.com', 'oldPassword123'), { code: 'invalid-credentials' });
 });
 
 test('SYST-09: Profile Update Flow - Display Name', async () => {
@@ -216,7 +213,7 @@ test('SYST-09: Profile Update Flow - Display Name', async () => {
 
   // Update display name
   await backend.updateProfile({ displayName: 'New Display Name' });
-  let user = await backend.getCurrentUser();
+  const user = await backend.getCurrentUser();
   assert.equal(user.displayName, 'New Display Name');
 
   // Verify auth storage updated

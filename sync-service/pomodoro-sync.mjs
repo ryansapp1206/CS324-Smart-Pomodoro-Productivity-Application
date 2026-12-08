@@ -170,7 +170,10 @@ const isLoopback = (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].include
 
 /** "192.168.1.20" or "192.168.1.20:47821" or "[fe80::1]:47821" → { host, port } */
 function parseHostPort(text, defaultPort) {
-  const value = String(text || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  const value = String(text || '')
+    .trim()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '');
   if (!value) return null;
   const v6 = value.match(/^\[([^\]]+)\](?::(\d+))?$/);
   if (v6) return { host: v6[1], port: Number(v6[2] || defaultPort) };
@@ -204,7 +207,10 @@ async function fetchJson(url, { method = 'GET', body, timeout = PEER_TIMEOUT_MS 
 /* ============================== Firewall ============================== */
 
 function commandExists(name) {
-  const probe = process.platform === 'win32' ? spawnSync('where', [name], { stdio: 'ignore' }) : spawnSync('sh', ['-c', `command -v ${name}`], { stdio: 'ignore' });
+  const probe =
+    process.platform === 'win32'
+      ? spawnSync('where', [name], { stdio: 'ignore' })
+      : spawnSync('sh', ['-c', `command -v ${name}`], { stdio: 'ignore' });
   return probe.status === 0;
 }
 
@@ -262,10 +268,7 @@ export function firewallPlan(port) {
     return {
       firewall: 'nftables',
       admin: 'Asks for your password. Lasts until restart unless you save your ruleset.',
-      commands: [
-        `sudo nft add rule inet filter input tcp dport ${port} accept`,
-        `sudo nft add rule inet filter input udp dport ${port} accept`,
-      ],
+      commands: [`sudo nft add rule inet filter input tcp dport ${port} accept`, `sudo nft add rule inet filter input udp dport ${port} accept`],
       note: 'If your nftables table or chain has another name, adjust "inet filter input".',
     };
   }
@@ -285,7 +288,9 @@ function runFirewall(options) {
   console.log('');
   if (plan.note) console.log(plan.note + '\n');
   if (!options.apply) {
-    console.log(`Run them yourself, or run:  node "${SCRIPT_PATH}" firewall --apply${options.port !== DEFAULT_PORT ? ` --port ${options.port}` : ''}`);
+    console.log(
+      `Run them yourself, or run:  node "${SCRIPT_PATH}" firewall --apply${options.port !== DEFAULT_PORT ? ` --port ${options.port}` : ''}`
+    );
     console.log(plan.admin);
     return;
   }
@@ -333,7 +338,11 @@ class SyncService {
 
     const addresses = localAddresses().map((entry) => entry.address);
     console.log(`Pomodoro sync ${VERSION} running as "${this.name}" on port ${this.port} (TCP + UDP).`);
-    console.log(addresses.length ? `Other devices can reach this one at: ${addresses.map((a) => `${a}:${this.port}`).join(', ')}` : 'Not connected to a local network yet.');
+    console.log(
+      addresses.length
+        ? `Other devices can reach this one at: ${addresses.map((a) => `${a}:${this.port}`).join(', ')}`
+        : 'Not connected to a local network yet.'
+    );
     console.log('Leave this window open (or run "install" to start it automatically). Ctrl+C stops it.');
     console.log(`If other devices don't see this one, run:  node "${SCRIPT_PATH}" firewall --apply`);
   }
@@ -345,7 +354,9 @@ class SyncService {
     return new Promise((resolve, reject) => {
       this.server.once('error', (error) => {
         if (error.code === 'EADDRINUSE') {
-          console.error(`Port ${this.port} is already in use. Pomodoro sync may already be running (check with "status"), or pick another port with --port.`);
+          console.error(
+            `Port ${this.port} is already in use. Pomodoro sync may already be running (check with "status"), or pick another port with --port.`
+          );
         }
         reject(error);
       });
@@ -499,7 +510,14 @@ class SyncService {
     const list = [];
     for (const device of this.publicDevices()) {
       if (device.deviceId === selfId) continue;
-      list.push({ ...device, host: this.name, daemonId: this.state.daemonId, address: '127.0.0.1', local: true, online: now - device.lastSeen < CLIENT_ONLINE_MS });
+      list.push({
+        ...device,
+        host: this.name,
+        daemonId: this.state.daemonId,
+        address: '127.0.0.1',
+        local: true,
+        online: now - device.lastSeen < CLIENT_ONLINE_MS,
+      });
     }
     for (const peer of this.peers.values()) {
       for (const device of peer.devices) {
@@ -688,7 +706,14 @@ class SyncService {
     /* ---- Other computers ---- */
     if (url.pathname.startsWith('/peer/')) {
       if (route === 'GET /peer/hello') {
-        return this.send(res, 200, { service: SERVICE, version: VERSION, daemonId: this.state.daemonId, name: this.name, port: this.port, devices: this.publicDevices() });
+        return this.send(res, 200, {
+          service: SERVICE,
+          version: VERSION,
+          daemonId: this.state.daemonId,
+          name: this.name,
+          port: this.port,
+          devices: this.publicDevices(),
+        });
       }
       if (route === 'POST /peer/deliver') {
         const body = await this.readBody(req);
@@ -697,7 +722,8 @@ class SyncService {
         if (body.fromDaemon && body.fromDaemon !== this.state.daemonId) {
           const known = this.peers.get(body.fromDaemon);
           const devices = known ? [...known.devices] : [];
-          if (!devices.some((device) => device.deviceId === body.from)) devices.push({ deviceId: body.from, name: body.fromName, lastSeen: Date.now() });
+          if (!devices.some((device) => device.deviceId === body.from))
+            devices.push({ deviceId: body.from, name: body.fromName, lastSeen: Date.now() });
           this.rememberPeer({
             daemonId: String(body.fromDaemon),
             name: String(body.fromHost || known?.name || 'Computer').slice(0, 60),
@@ -765,7 +791,12 @@ class SyncService {
         const body = await this.readBody(req);
         try {
           const peer = await this.addManualPeer(body.address);
-          return this.send(res, 200, { ok: true, peer: { name: peer.name, address: `${peer.host}:${peer.port}`, devices: peer.devices.length } }, cors);
+          return this.send(
+            res,
+            200,
+            { ok: true, peer: { name: peer.name, address: `${peer.host}:${peer.port}`, devices: peer.devices.length } },
+            cors
+          );
         } catch (error) {
           const code = ['bad-address', 'not-pomodoro', 'this-computer'].includes(error.message) ? error.message : 'unreachable';
           return this.fail(res, error.status || 502, code, cors);
@@ -792,7 +823,8 @@ async function runStatus(options) {
     console.log(`Running: "${status.name}", version ${status.version}, port ${status.port}`);
     console.log(`Addresses: ${status.addresses.join(', ') || 'none (not on a network)'}`);
     console.log(peers.length ? 'Other computers found:' : 'No other computers found yet.');
-    for (const peer of peers) console.log(`  ${peer.name} at ${peer.address} · ${peer.devices} app(s) connected${peer.manual ? ' · added by address' : ''}`);
+    for (const peer of peers)
+      console.log(`  ${peer.name} at ${peer.address} · ${peer.devices} app(s) connected${peer.manual ? ' · added by address' : ''}`);
   } catch {
     console.log(`Not running on port ${options.port}. Start it with:  node "${SCRIPT_PATH}"`);
     process.exitCode = 1;
@@ -863,7 +895,9 @@ async function runDoctor(options) {
   else {
     warn('No other device answered.');
     fixes.push('On every other device: start the service and open its firewall port the same way (the "firewall --apply" command).');
-    fixes.push('Make sure all devices are on the same network. Guest Wi-Fi and "AP / client isolation" on the router block devices from seeing each other.');
+    fixes.push(
+      'Make sure all devices are on the same network. Guest Wi-Fi and "AP / client isolation" on the router block devices from seeing each other.'
+    );
     fixes.push('If broadcasts are blocked, add the other device by its address in the app (Devices → Add by address), e.g. 192.168.1.20.');
   }
 
@@ -939,7 +973,12 @@ function probeNetwork(port, ownDaemonId) {
         /* ignore */
       }
       const packet = Buffer.from(JSON.stringify({ t: SERVICE, v: 1, kind: 'probe' }));
-      const targets = new Set(['255.255.255.255', ...localAddresses().map((entry) => entry.broadcast).filter(Boolean)]);
+      const targets = new Set([
+        '255.255.255.255',
+        ...localAddresses()
+          .map((entry) => entry.broadcast)
+          .filter(Boolean),
+      ]);
       const send = () => targets.forEach((target) => socket.send(packet, port, target, () => {}));
       send();
       setTimeout(send, 1000);
@@ -986,7 +1025,9 @@ function runInstall(options) {
     );
     spawnSync('launchctl', ['unload', file], { stdio: 'ignore' });
     const result = spawnSync('launchctl', ['load', '-w', file], { stdio: 'inherit' });
-    console.log(result.status === 0 ? 'Installed. Pomodoro sync now starts when you log in.' : `Couldn't load it with launchctl. The file is ${file}.`);
+    console.log(
+      result.status === 0 ? 'Installed. Pomodoro sync now starts when you log in.' : `Couldn't load it with launchctl. The file is ${file}.`
+    );
   } else if (process.platform === 'win32') {
     const startup = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
     const file = path.join(startup, 'pomodoro-sync.vbs');

@@ -72,7 +72,9 @@ export function ownsItem(purchases, kind, id) {
 export function usedBrainrotBefore(settings, purchases) {
   if (settings.mode === 'brainrot') return true;
   const { themes, sounds, avatars } = getEcosystem('brainrot');
-  const keys = new Set(Object.entries({ theme: themes, sound: sounds, avatar: avatars }).flatMap(([kind, items]) => items.map((item) => itemKey(kind, item.id))));
+  const keys = new Set(
+    Object.entries({ theme: themes, sound: sounds, avatar: avatars }).flatMap(([kind, items]) => items.map((item) => itemKey(kind, item.id)))
+  );
   return purchases.some((purchase) => keys.has(purchase.itemId));
 }
 

@@ -153,9 +153,7 @@ export function balanceOf(data, today = new Date()) {
   if (hasUnlimitedBalance(data)) return UNLIMITED_BALANCE;
   const progress = calculateProgress(data, today);
   const earned =
-    progress.sessions * REWARDS.focusSession +
-    progress.tasksDone * REWARDS.taskDone +
-    unlockedAchievementIds(data, today).size * REWARDS.achievement;
+    progress.sessions * REWARDS.focusSession + progress.tasksDone * REWARDS.taskDone + unlockedAchievementIds(data, today).size * REWARDS.achievement;
   const spent = (data.purchases || []).reduce((total, purchase) => total + purchase.price, 0);
   return Math.max(0, earned - spent);
 }

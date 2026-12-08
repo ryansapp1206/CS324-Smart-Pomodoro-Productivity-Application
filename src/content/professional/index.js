@@ -46,10 +46,7 @@ export default {
   defaults: { theme: 'dark', soundPack: 'classic-beep', avatar: 'initials' },
 
   /** Shown in this order in Settings and the Shop. */
-  themes: [
-    light, dark, ocean, sunset, forest, lavender, rose,
-    highContrast, nord, solarizedLight, solarizedDark, dracula, monokai
-  ],
+  themes: [light, dark, ocean, sunset, forest, lavender, rose, highContrast, nord, solarizedLight, solarizedDark, dracula, monokai],
   sounds: [classicBeep, oceanChime, gentleChime, coffeeShop, woodland],
   avatars: [anchor, compass, leaf, moon, book, gear],
 };

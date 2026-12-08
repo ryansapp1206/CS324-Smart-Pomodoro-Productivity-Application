@@ -23,17 +23,17 @@ export default {
     text: '#f8f8f2',
     'text-muted': '#6272a4',
     // Brand and states
-    primary: '#bd93f9',   // purple
+    primary: '#bd93f9', // purple
     'on-primary': '#282a36',
     'focus-ring': '#bd93f9',
-    success: '#50fa7b',   // green
+    success: '#50fa7b', // green
     'success-bg': '#1a2a1a',
-    warning: '#f1fa8c',   // yellow
+    warning: '#f1fa8c', // yellow
     'warning-bg': '#2a2a1a',
-    danger: '#ff5555',    // red
+    danger: '#ff5555', // red
     'danger-bg': '#2a1a1a',
     'on-danger': '#ffffff',
-    info: '#8be9fd',      // cyan
+    info: '#8be9fd', // cyan
     'info-bg': '#1a2a2a',
     // Timer modes
     'mode-focus': '#bd93f9',

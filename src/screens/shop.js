@@ -75,7 +75,12 @@ function shopItemButton(app, item, balance, equipped) {
 function shopItemRow(app, item, balance, equipped) {
   const previewButton =
     item.kind === 'sound'
-      ? actionButton('previewSound', '', { arg: item.id, className: 'icon-btn', icon: 'volume', ariaLabel: t('shop.previewLabel', { name: item.name }) })
+      ? actionButton('previewSound', '', {
+          arg: item.id,
+          className: 'icon-btn',
+          icon: 'volume',
+          ariaLabel: t('shop.previewLabel', { name: item.name }),
+        })
       : '';
   const comingSoonTag = item.comingSoon ? ` <span class="tag">${t('currency.soonTag')}</span>` : '';
   const price = item.price ? t('currency.priceTag', { n: item.price }) : t('currency.free');

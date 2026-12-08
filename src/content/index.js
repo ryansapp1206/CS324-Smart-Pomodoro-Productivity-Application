@@ -23,6 +23,4 @@ export function getEcosystem(mode) {
 /** Every theme from every ecosystem, by id. */
 // Theme ids are unique across ecosystems, so one flat lookup works for both
 // (the theme engine uses it to find any theme by id).
-export const ALL_THEMES = Object.fromEntries(
-  Object.values(ECOSYSTEMS).flatMap((ecosystem) => ecosystem.themes.map((theme) => [theme.id, theme]))
-);
+export const ALL_THEMES = Object.fromEntries(Object.values(ECOSYSTEMS).flatMap((ecosystem) => ecosystem.themes.map((theme) => [theme.id, theme])));

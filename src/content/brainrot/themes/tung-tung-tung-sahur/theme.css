@@ -1,8 +1,8 @@
 /* Tung Tung Tung Sahur theme-only styles. Every rule is scoped to this theme. */
 
 /* A faint wood grain on the header and tab bar. */
-[data-theme="tung-tung-tung-sahur"] .hdr,
-[data-theme="tung-tung-tung-sahur"] .tabbar {
+[data-theme='tung-tung-tung-sahur'] .hdr,
+[data-theme='tung-tung-tung-sahur'] .tabbar {
   background-image: repeating-linear-gradient(
     100deg,
     rgba(139, 69, 19, 0.045) 0 2px,
@@ -13,15 +13,15 @@
 }
 
 /* Focus-complete card: the dancing animation takes the icon's place. */
-[data-theme="tung-tung-tung-sahur"] .alert-card:has(.deco-celebration) .alert-icon {
+[data-theme='tung-tung-tung-sahur'] .alert-card:has(.deco-celebration) .alert-icon {
   display: none;
 }
-[data-theme="tung-tung-tung-sahur"] .alert-card > .deco-celebration {
+[data-theme='tung-tung-tung-sahur'] .alert-card > .deco-celebration {
   flex: 0 0 72px;
   width: 72px;
   height: 72px;
 }
-[data-theme="tung-tung-tung-sahur"] .deco-celebration > img {
+[data-theme='tung-tung-tung-sahur'] .deco-celebration > img {
   width: 72px;
   height: 72px;
   border-radius: var(--radius-md);
@@ -29,32 +29,32 @@
 }
 
 /* Default: show animated dance, hide still frame */
-[data-theme="tung-tung-tung-sahur"] .sahur-dance {
+[data-theme='tung-tung-tung-sahur'] .sahur-dance {
   display: inline-block;
 }
-[data-theme="tung-tung-tung-sahur"] .sahur-dance-still {
+[data-theme='tung-tung-tung-sahur'] .sahur-dance-still {
   display: none;
 }
 
 /* Reduce motion (app setting): hide animated, show still */
-[data-reduce-motion="true"][data-theme="tung-tung-tung-sahur"] .sahur-dance {
+[data-reduce-motion='true'][data-theme='tung-tung-tung-sahur'] .sahur-dance {
   display: none !important;
 }
-[data-reduce-motion="true"][data-theme="tung-tung-tung-sahur"] .sahur-dance-still {
+[data-reduce-motion='true'][data-theme='tung-tung-tung-sahur'] .sahur-dance-still {
   display: inline-block !important;
 }
 
 /* Reduce motion (system preference): hide animated, show still */
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="tung-tung-tung-sahur"] .sahur-dance {
+  [data-theme='tung-tung-tung-sahur'] .sahur-dance {
     display: none !important;
   }
-  [data-theme="tung-tung-tung-sahur"] .sahur-dance-still {
+  [data-theme='tung-tung-tung-sahur'] .sahur-dance-still {
     display: inline-block !important;
   }
 }
 
 /* Ensure motion.css doesn't stop the WebP animation when reduce-motion is OFF */
-[data-theme="tung-tung-tung-sahur"] .sahur-dance {
+[data-theme='tung-tung-tung-sahur'] .sahur-dance {
   animation: none; /* WebP handles its own animation */
 }

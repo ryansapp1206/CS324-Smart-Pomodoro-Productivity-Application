@@ -95,7 +95,9 @@ test('UT-19 focus sessions are saved with a rounded duration of at least one min
 test('UT-20 purchases are checked against the shop: item, price, ownership and balance', () => {
   const defaults = activeEcosystem().defaults;
   const free = shopItems('theme').find((item) => item.id === defaults.theme);
-  const paid = shopItems('sound').filter((item) => item.price > 0).sort((a, b) => a.price - b.price)[0];
+  const paid = shopItems('sound')
+    .filter((item) => item.price > 0)
+    .sort((a, b) => a.price - b.price)[0];
   assert.ok(paid, 'the shop should have at least one paid sound pack');
   const poor = { tasks: [], sessions: [], purchases: [] };
 
@@ -106,7 +108,11 @@ test('UT-20 purchases are checked against the shop: item, price, ownership and b
 
   const rich = {
     tasks: [],
-    sessions: Array.from({ length: Math.ceil(paid.price / 10) }, (_, i) => ({ id: `s${i}`, startedAt: new Date().toISOString(), durationMinutes: 25 })),
+    sessions: Array.from({ length: Math.ceil(paid.price / 10) }, (_, i) => ({
+      id: `s${i}`,
+      startedAt: new Date().toISOString(),
+      durationMinutes: 25,
+    })),
     purchases: [],
   };
   const saved = preparePurchase(`sound:${paid.id}`, paid.price, rich);
@@ -117,7 +123,15 @@ test('UT-20 purchases are checked against the shop: item, price, ownership and b
 test('UT-21 session helpers: sort oldest first and filter by recent days', () => {
   const day = (daysAgo) => ({ id: `s${daysAgo}`, startedAt: new Date(Date.now() - daysAgo * 86400000).toISOString() });
   const sessions = [day(1), day(10), day(3)];
-  assert.deepEqual(sortByStart(sessions).map((s) => s.id), ['s10', 's3', 's1']);
-  assert.deepEqual(filterSessionsByDays(sessions, 5).map((s) => s.id).sort(), ['s1', 's3']);
+  assert.deepEqual(
+    sortByStart(sessions).map((s) => s.id),
+    ['s10', 's3', 's1']
+  );
+  assert.deepEqual(
+    filterSessionsByDays(sessions, 5)
+      .map((s) => s.id)
+      .sort(),
+    ['s1', 's3']
+  );
   assert.equal(filterSessionsByDays(sessions, undefined).length, 3);
 });

@@ -1,22 +1,14 @@
 /* Gentle Chime sound pack. Soft, meditative tones.
    Synthesized in the browser: no audio files. */
 
-const C4 = 262;
-const D4 = 294;
-const E4 = 330;
-const F4 = 349;
 const G4 = 392;
-const A4 = 440;
 const B4 = 494;
 const C5 = 523;
 const D5 = 587;
 const E5 = 659;
-const F5 = 698;
 const G5 = 784;
-const A5 = 880;
 const C6 = 1047;
 const E6 = 1319;
-const G6 = 1568;
 
 /** Notes for each sound event (see SOUND_EVENTS in src/audio/player.js). */
 const SOUNDS = {
@@ -41,12 +33,8 @@ const SOUNDS = {
     { frequency: C6, startAt: 0.2, duration: 0.6, wave: 'sine', volume: 0.25 },
     { frequency: E6, startAt: 0.4, duration: 0.8, wave: 'sine', volume: 0.2 },
   ],
-  smallWin: [
-    { frequency: 1320, duration: 0.08, wave: 'sine', volume: 0.08 },
-  ],
-  stopEarly: [
-    { frequency: 392, slideTo: 294, duration: 0.5, wave: 'triangle', volume: 0.15 },
-  ],
+  smallWin: [{ frequency: 1320, duration: 0.08, wave: 'sine', volume: 0.08 }],
+  stopEarly: [{ frequency: 392, slideTo: 294, duration: 0.5, wave: 'triangle', volume: 0.15 }],
 };
 
 export default {

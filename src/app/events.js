@@ -120,9 +120,7 @@ function trapFocusInDialog(app, event) {
   const topDialog = dialogs[dialogs.length - 1];
   if (!topDialog) return;
 
-  const focusable = [
-    ...topDialog.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea, select, [tabindex="0"]'),
-  ];
+  const focusable = [...topDialog.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea, select, [tabindex="0"]')];
   if (!focusable.length) return;
   const first = focusable[0];
   const last = focusable[focusable.length - 1];

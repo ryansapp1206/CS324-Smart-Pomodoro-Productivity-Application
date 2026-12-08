@@ -11,8 +11,14 @@ const D6 = 1175;
 
 /** Notes for each sound event (see SOUND_EVENTS in src/audio/player.js). */
 const SOUNDS = {
-  sessionEnd: [{ frequency: A5, duration: 0.3 }, { frequency: D6, startAt: 0.2, duration: 0.35 }],
-  breakEnd: [{ frequency: D6, duration: 0.3 }, { frequency: A5, startAt: 0.2, duration: 0.35 }],
+  sessionEnd: [
+    { frequency: A5, duration: 0.3 },
+    { frequency: D6, startAt: 0.2, duration: 0.35 },
+  ],
+  breakEnd: [
+    { frequency: D6, duration: 0.3 },
+    { frequency: A5, startAt: 0.2, duration: 0.35 },
+  ],
   setComplete: [
     { frequency: C5, duration: 0.25 },
     { frequency: E5, startAt: 0.15, duration: 0.25 },

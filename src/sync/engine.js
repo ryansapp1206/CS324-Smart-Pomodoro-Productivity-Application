@@ -146,7 +146,16 @@ const isActive = (pairing) => Boolean(pairing && ACTIVE_STAGES.includes(pairing.
 
 /** A finished or failed pairing, without anything secret. */
 function endedPairing(pairing, stage, reason = null) {
-  return { id: pairing.id, role: pairing.role, stage, reason, peer: pairing.peer, account: pairing.account || null, endedAt: Date.now(), expiresAt: Date.now() + 60000 };
+  return {
+    id: pairing.id,
+    role: pairing.role,
+    stage,
+    reason,
+    peer: pairing.peer,
+    account: pairing.account || null,
+    endedAt: Date.now(),
+    expiresAt: Date.now() + 60000,
+  };
 }
 
 async function getPeers(userId) {
@@ -324,7 +333,11 @@ export function submitPairingCode(code) {
       throw Object.assign(new RelayError('wrong-code'), { attemptsLeft: MAX_CODE_ATTEMPTS - pairing.attempts });
     }
 
-    const proof = await encryptJson(pairing.key, { pairId: pairing.id, role: 'initiator' }, context('confirm', pairing.id, device.deviceId, pairing.peer.deviceId));
+    const proof = await encryptJson(
+      pairing.key,
+      { pairId: pairing.id, role: 'initiator' },
+      context('confirm', pairing.id, device.deviceId, pairing.peer.deviceId)
+    );
     await send(device, pairing.peer.deviceId, 'pair-confirm', { pairId: pairing.id, proof });
     pairing.stage = 'waiting-accept';
     await setPairing(pairing);
@@ -369,9 +382,20 @@ export function dismissPairing() {
 async function finishResponder(device, pairing) {
   const user = await requireUser();
   const peers = await getPeers(user.id);
-  peers[pairing.peer.deviceId] = { deviceId: pairing.peer.deviceId, name: pairing.peer.name, host: pairing.peer.host, key: pairing.key, pairedAt: Date.now(), lastSyncAt: null };
+  peers[pairing.peer.deviceId] = {
+    deviceId: pairing.peer.deviceId,
+    name: pairing.peer.name,
+    host: pairing.peer.host,
+    key: pairing.key,
+    pairedAt: Date.now(),
+    lastSyncAt: null,
+  };
   await savePeers(user.id, peers);
-  const proof = await encryptJson(pairing.key, { pairId: pairing.id, role: 'responder' }, context('done', pairing.id, device.deviceId, pairing.peer.deviceId));
+  const proof = await encryptJson(
+    pairing.key,
+    { pairId: pairing.id, role: 'responder' },
+    context('done', pairing.id, device.deviceId, pairing.peer.deviceId)
+  );
   await send(device, pairing.peer.deviceId, 'pair-done', { pairId: pairing.id, proof }).catch(() => {});
   await setPairing(endedPairing(pairing, 'done'));
   await notice('success', 'sync.pair.done', { name: pairing.peer.name });
@@ -427,7 +451,12 @@ const PAIRING_HANDLERS = {
     const pairing = await getPairing();
     if (!fromPairedPeer(pairing, envelope, message, { role: 'initiator', stage: 'requested' })) return;
     if (typeof message.publicKey !== 'string' || typeof message.nonce !== 'string') return;
-    const exchange = { initiatorKey: pairing.keys.publicKey, responderKey: message.publicKey, initiatorNonce: pairing.nonce, responderNonce: message.nonce };
+    const exchange = {
+      initiatorKey: pairing.keys.publicKey,
+      responderKey: message.publicKey,
+      initiatorNonce: pairing.nonce,
+      responderNonce: message.nonce,
+    };
     try {
       pairing.key = await derivePairingKey({ privateJwk: pairing.keys.privateJwk, peerPublicKey: message.publicKey, ...exchange });
     } catch {
@@ -449,7 +478,12 @@ const PAIRING_HANDLERS = {
       await send(device, envelope.from, 'pair-cancel', { pairId: pairing.id, reason: 'bad-key' }).catch(() => {});
       return setPairing(endedPairing(pairing, 'cancelled', 'bad-key'));
     }
-    const exchange = { initiatorKey: message.publicKey, responderKey: pairing.keys.publicKey, initiatorNonce: message.nonce, responderNonce: pairing.nonce };
+    const exchange = {
+      initiatorKey: message.publicKey,
+      responderKey: pairing.keys.publicKey,
+      initiatorNonce: message.nonce,
+      responderNonce: pairing.nonce,
+    };
     try {
       pairing.key = await derivePairingKey({ privateJwk: pairing.keys.privateJwk, peerPublicKey: message.publicKey, ...exchange });
     } catch {
@@ -489,7 +523,14 @@ const PAIRING_HANDLERS = {
     }
     const user = await requireUser();
     const peers = await getPeers(user.id);
-    peers[pairing.peer.deviceId] = { deviceId: pairing.peer.deviceId, name: pairing.peer.name, host: pairing.peer.host, key: pairing.key, pairedAt: Date.now(), lastSyncAt: null };
+    peers[pairing.peer.deviceId] = {
+      deviceId: pairing.peer.deviceId,
+      name: pairing.peer.name,
+      host: pairing.peer.host,
+      key: pairing.key,
+      pairedAt: Date.now(),
+      lastSyncAt: null,
+    };
     await savePeers(user.id, peers);
     await setPairing(endedPairing(pairing, 'done'));
     await notice('success', 'sync.pair.done', { name: pairing.peer.name });
@@ -643,7 +684,9 @@ export async function setAutoSync(isOn) {
 
 export function renameDevice(name) {
   return exclusive(async () => {
-    const clean = String(name || '').trim().slice(0, 40);
+    const clean = String(name || '')
+      .trim()
+      .slice(0, 40);
     if (!clean) throw new RelayError('bad-name');
     const device = await getDevice();
     await storage.set(STORAGE_KEYS.syncDevice, { ...device, name: clean });

@@ -83,7 +83,7 @@
   border-color: var(--success);
   color: var(--success);
 }
-.check[aria-checked="true"] .box {
+.check[aria-checked='true'] .box {
   background: var(--success);
   border-color: var(--success);
   color: var(--surface);

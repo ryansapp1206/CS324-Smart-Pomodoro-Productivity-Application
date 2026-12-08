@@ -1,7 +1,7 @@
 /* Alpha Wolf theme-only styles. Every rule is scoped to this theme. */
 
 /* Celebration: full moon pulse. */
-[data-theme="alpha-wolf"] .deco-celebration {
+[data-theme='alpha-wolf'] .deco-celebration {
   width: 72px;
   height: 72px;
   border-radius: 50%;
@@ -10,16 +10,27 @@
   animation: alpha-moon-pulse 3s ease-in-out infinite;
 }
 @keyframes alpha-moon-pulse {
-  0%, 100% { opacity: 0.8; transform: scale(1); box-shadow: 0 0 20px rgba(143, 176, 240, 0.6); }
-  50% { opacity: 1; transform: scale(1.05); box-shadow: 0 0 40px rgba(143, 176, 240, 0.9); }
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(143, 176, 240, 0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(143, 176, 240, 0.9);
+  }
 }
-[data-reduce-motion="true"][data-theme="alpha-wolf"] .deco-celebration,
+[data-reduce-motion='true'][data-theme='alpha-wolf'] .deco-celebration,
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="alpha-wolf"] .deco-celebration { animation: none; }
+  [data-theme='alpha-wolf'] .deco-celebration {
+    animation: none;
+  }
 }
 
 /* Moonlit logo. */
-[data-theme="alpha-wolf"] .logo span {
+[data-theme='alpha-wolf'] .logo span {
   background: linear-gradient(90deg, #8fb0f0, #e8edf7);
   -webkit-background-clip: text;
   background-clip: text;
@@ -27,7 +38,7 @@
 }
 
 /* A few faint stars on the header. */
-[data-theme="alpha-wolf"] .hdr {
+[data-theme='alpha-wolf'] .hdr {
   background-image:
     radial-gradient(circle at 12% 30%, rgba(232, 237, 247, 0.35) 0 1px, transparent 1.5px),
     radial-gradient(circle at 38% 70%, rgba(232, 237, 247, 0.25) 0 1px, transparent 1.5px),
@@ -36,6 +47,6 @@
 }
 
 /* Soft moonlight glow along the tab bar. */
-[data-theme="alpha-wolf"] .tabbar {
+[data-theme='alpha-wolf'] .tabbar {
   background-image: linear-gradient(180deg, rgba(159, 180, 217, 0.07), transparent 60%);
 }

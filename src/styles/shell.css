@@ -90,7 +90,7 @@
 }
 /* The longer brainrot name needs the room on a narrow phone: the sync button shows only its icon. */
 @media (max-width: 399px) {
-  [data-mode="brainrot"] .sync-ind span {
+  [data-mode='brainrot'] .sync-ind span {
     display: none;
   }
 }
@@ -199,11 +199,11 @@
   opacity: 0.45;
   cursor: default;
 }
-.tab[aria-current="page"] {
+.tab[aria-current='page'] {
   color: var(--primary);
 }
-.tab[aria-current="page"]::before {
-  content: "";
+.tab[aria-current='page']::before {
+  content: '';
   position: absolute;
   top: 0;
   left: 28%;

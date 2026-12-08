@@ -7,8 +7,8 @@
 .deco {
   pointer-events: none;
 }
-[data-reduce-motion="true"] .app-frame *,
-[data-reduce-motion="true"] .app-frame *::after {
+[data-reduce-motion='true'] .app-frame *,
+[data-reduce-motion='true'] .app-frame *::after {
   animation: none !important;
   transition: none !important;
 }

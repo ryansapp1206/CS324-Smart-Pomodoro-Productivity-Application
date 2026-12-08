@@ -51,7 +51,9 @@ function balanceCard(app) {
 }
 
 export function statsScreen(app) {
-  return balanceCard(app) + (app.data.sessions.length ? statsDetails(app) : statsEmptyState() + (achievementsVisible(app) ? achievementsCard(app) : ''));
+  return (
+    balanceCard(app) + (app.data.sessions.length ? statsDetails(app) : statsEmptyState() + (achievementsVisible(app) ? achievementsCard(app) : ''))
+  );
 }
 
 // Shown before the first focus session, with a button that starts one.

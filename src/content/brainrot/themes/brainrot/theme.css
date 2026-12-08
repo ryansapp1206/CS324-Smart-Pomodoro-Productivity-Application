@@ -1,12 +1,12 @@
 /* Brainrot theme-only styles. Every rule is scoped to this theme. */
 
 /* Celebration: floating purple particles around the timer. */
-[data-theme="brainrot"] .deco-celebration {
+[data-theme='brainrot'] .deco-celebration {
   position: relative;
   animation: brainrot-aura 2s ease-in-out infinite;
 }
-[data-theme="brainrot"] .deco-celebration::before,
-[data-theme="brainrot"] .deco-celebration::after {
+[data-theme='brainrot'] .deco-celebration::before,
+[data-theme='brainrot'] .deco-celebration::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -14,34 +14,46 @@
   background: radial-gradient(circle, rgba(109, 40, 217, 0.3) 0%, transparent 70%);
   animation: brainrot-pulse 1.5s ease-in-out infinite;
 }
-[data-theme="brainrot"] .deco-celebration::after {
+[data-theme='brainrot'] .deco-celebration::after {
   animation-delay: 0.75s;
 }
 @keyframes brainrot-aura {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
 }
 @keyframes brainrot-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.2); }
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
 }
 
 /* Reduced motion: hide glow animation */
-[data-reduce-motion="true"][data-theme="brainrot"] .deco-celebration::before,
-[data-reduce-motion="true"][data-theme="brainrot"] .deco-celebration::after {
+[data-reduce-motion='true'][data-theme='brainrot'] .deco-celebration::before,
+[data-reduce-motion='true'][data-theme='brainrot'] .deco-celebration::after {
   animation: none;
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="brainrot"] .deco-celebration::before,
-  [data-theme="brainrot"] .deco-celebration::after {
+  [data-theme='brainrot'] .deco-celebration::before,
+  [data-theme='brainrot'] .deco-celebration::after {
     animation: none;
     display: none;
   }
 }
 
 /* Logo gradient text */
-[data-theme="brainrot"] .logo span {
+[data-theme='brainrot'] .logo span {
   background: linear-gradient(90deg, #6d28d9, #be185d);
   -webkit-background-clip: text;
   background-clip: text;

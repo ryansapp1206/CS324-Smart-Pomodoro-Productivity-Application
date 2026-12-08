@@ -34,7 +34,13 @@ async function call(path, { method = 'GET', body, device, timeout = TIMEOUT_MS }
   }
   let response;
   try {
-    response = await fetch(BASE_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: controller.signal, cache: 'no-store' });
+    response = await fetch(BASE_URL + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+      cache: 'no-store',
+    });
   } catch {
     throw new RelayError('service-offline');
   } finally {

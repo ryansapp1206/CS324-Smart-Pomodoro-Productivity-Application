@@ -34,7 +34,7 @@ export const resetPassword = (email) => backend.resetPassword(email);
 export const getCurrentUser = () => backend.getCurrentUser();
 export const updateProfile = (changes) => backend.updateProfile(changes);
 
- /** The two steps behind the link in the reset email (a server backend has its own page for them):
+/** The two steps behind the link in the reset email (a server backend has its own page for them):
  * checkResetCode(code) resolves to the account's email, or throws 'invalid-reset-link';
  * confirmPasswordReset(code, newPassword) checks the code again and saves the new password.
  */

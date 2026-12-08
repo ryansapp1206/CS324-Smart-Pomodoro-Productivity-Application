@@ -16,28 +16,18 @@
       "128": "icons/icon128.png"
     }
   },
-  "permissions": [
-    "storage",
-    "unlimitedStorage",
-    "alarms",
-    "notifications",
-    "contextMenus"
-  ],
+  "permissions": ["storage", "unlimitedStorage", "alarms", "notifications", "contextMenus"],
   "chrome": {
     "minimum_chrome_version": "116",
     "background": {
       "service_worker": "src/extension/background.js",
       "type": "module"
     },
-    "permissions": [
-      "offscreen"
-    ]
+    "permissions": ["offscreen"]
   },
   "firefox": {
     "background": {
-      "scripts": [
-        "src/extension/background.js"
-      ],
+      "scripts": ["src/extension/background.js"],
       "type": "module"
     },
     "browser_specific_settings": {
@@ -45,16 +35,10 @@
         "id": "smart-pomodoro@cs324-team",
         "strict_min_version": "140.0",
         "data_collection_permissions": {
-          "required": [
-            "none"
-          ]
+          "required": ["none"]
         }
       }
     }
   },
-  "host_permissions": [
-    "http://127.0.0.1/*",
-    "http://localhost/*",
-    "https://api.emailjs.com/*"
-  ]
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "https://api.emailjs.com/*"]
 }

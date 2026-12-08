@@ -26,9 +26,7 @@ export function timerScreen(app) {
   const currentTask = timer.taskId && app.tasks().find((task) => task.id === timer.taskId && !task.completed);
   const modeSubtitle = t('mode.sub.' + mode);
 
-  const modeSelector = ['focus', 'short', 'long']
-    .map((option) => segmentButton('switchMode', option, t('mode.' + option), mode === option))
-    .join('');
+  const modeSelector = ['focus', 'short', 'long'].map((option) => segmentButton('switchMode', option, t('mode.' + option), mode === option)).join('');
 
   // Four dots: how many focus sessions are done toward the long break.
   const filledDots = mode === 'long' ? SESSIONS_PER_LONG_BREAK : timer.completedInCycle;

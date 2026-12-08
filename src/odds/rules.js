@@ -72,7 +72,12 @@ export function dealHand({ random = Math.random, rigged = false } = {}) {
   if (rigged) {
     // 19 against 18, and the next card is a 2: both Hit and Stand win.
     const card = (rank, suit) => ({ rank, suit });
-    return { deck: [card('2', 'hearts')], player: [card('K', 'spades'), card('9', 'hearts')], dealer: [card('10', 'clubs'), card('8', 'diamonds')], result: null };
+    return {
+      deck: [card('2', 'hearts')],
+      player: [card('K', 'spades'), card('9', 'hearts')],
+      dealer: [card('10', 'clubs'), card('8', 'diamonds')],
+      result: null,
+    };
   }
   const hand = { deck, player: [deck.pop(), deck.pop()], dealer: [deck.pop(), deck.pop()], result: null };
   if (isBlackjack(hand.player) || isBlackjack(hand.dealer)) hand.result = compare(hand);

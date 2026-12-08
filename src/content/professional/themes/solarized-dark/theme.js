@@ -14,26 +14,26 @@ export default {
     ...SHARED_TOKENS,
     scheme: 'dark',
     // Solarized Dark base palette
-    bg: '#002b36',        // base03
-    surface: '#073642',   // base02
+    bg: '#002b36', // base03
+    surface: '#073642', // base02
     'surface-raised': '#0e4a5a',
     'surface-sunken': '#001e27',
-    border: '#586e75',    // base01
+    border: '#586e75', // base01
     'border-strong': '#839496', // base0
-    text: '#93a1a1',      // base1
+    text: '#93a1a1', // base1
     'text-muted': '#586e75', // base01
     // Brand and states (Solarized accents)
-    primary: '#268bd2',   // blue
+    primary: '#268bd2', // blue
     'on-primary': '#002b36',
     'focus-ring': '#268bd2',
-    success: '#859900',   // green
+    success: '#859900', // green
     'success-bg': '#0a1f0a',
-    warning: '#b58900',   // yellow
+    warning: '#b58900', // yellow
     'warning-bg': '#1a1600',
-    danger: '#dc322f',    // red
+    danger: '#dc322f', // red
     'danger-bg': '#1a0a0a',
     'on-danger': '#ffffff',
-    info: '#2aa198',      // cyan
+    info: '#2aa198', // cyan
     'info-bg': '#0a1f1f',
     // Timer modes
     'mode-focus': '#268bd2',

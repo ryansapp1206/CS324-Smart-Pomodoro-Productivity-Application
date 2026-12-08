@@ -77,7 +77,7 @@ svg.i.i-glyph {
   user-select: none;
   cursor: default;
 }
-:where(.app-frame) :where(input, textarea, select, [contenteditable]:not([contenteditable="false"]), .selectable) {
+:where(.app-frame) :where(input, textarea, select, [contenteditable]:not([contenteditable='false']), .selectable) {
   -webkit-user-select: text;
   user-select: text;
   cursor: auto;

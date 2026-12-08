@@ -18,13 +18,7 @@ import { storage, STORAGE_KEYS } from '../core/storage.js';
 import { applyTheme, setAccent, setMode } from '../core/theme-engine.js';
 import * as rules from '../timer/rules.js';
 import { loadSettings } from '../services/context.js';
-import {
-  BACKGROUND_CALLS,
-  onSettingsLoaded,
-  setSoundOutput,
-  setUiVisibility,
-  startBackgroundServices,
-} from '../services/index.js';
+import { BACKGROUND_CALLS, onSettingsLoaded, setSoundOutput, setUiVisibility, startBackgroundServices } from '../services/index.js';
 
 const APP_PAGE = 'index.html';
 
@@ -93,7 +87,8 @@ if (typeof AudioContext === 'undefined' && ext.offscreen) {
 // Muted or a new volume: change the sound that's playing there too.
 if (typeof AudioContext === 'undefined' && ext.offscreen) {
   storage.onChange(STORAGE_KEYS.settings, (settings) => {
-    if (settings) ext.runtime.sendMessage({ target: 'offscreen', type: 'level', alertSound: settings.alertSound, volume: settings.volume }).catch(() => {});
+    if (settings)
+      ext.runtime.sendMessage({ target: 'offscreen', type: 'level', alertSound: settings.alertSound, volume: settings.volume }).catch(() => {});
   });
 }
 

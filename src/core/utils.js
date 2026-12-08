@@ -4,7 +4,6 @@
    formatting. No DOM or browser storage here, so Node tests can import it.
    ===================================================================== */
 
-
 /** Escape text so it can be safely inserted into HTML. */
 export function escapeHtml(value) {
   const replacements = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -103,7 +102,6 @@ export function formatClock(ms) {
   const seconds = String(totalSeconds % 60).padStart(2, '0');
   return `${minutes}:${seconds}`;
 }
-
 
 /** Current time as an ISO 8601 string (UTC). */
 export function nowIso() {

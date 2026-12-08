@@ -37,7 +37,7 @@
 }
 /* A bigger area to click than one small letter. */
 .odds-slot::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 50% auto auto 50%;
   width: 26px;
@@ -120,7 +120,15 @@
 .odds-mini-wheel {
   background:
     radial-gradient(circle, var(--odds-gold) 22%, transparent 24%),
-    conic-gradient(var(--odds-green) 30deg, var(--odds-red) 0 85deg, var(--odds-black) 0 140deg, var(--odds-red) 0 195deg, var(--odds-black) 0 250deg, var(--odds-red) 0 305deg, var(--odds-black) 0);
+    conic-gradient(
+      var(--odds-green) 30deg,
+      var(--odds-red) 0 85deg,
+      var(--odds-black) 0 140deg,
+      var(--odds-red) 0 195deg,
+      var(--odds-black) 0 250deg,
+      var(--odds-red) 0 305deg,
+      var(--odds-black) 0
+    );
   box-shadow: 0 0 0 1px var(--odds-gold);
 }
 .odds-mini-card {
@@ -279,7 +287,7 @@
 }
 /* The hub covers the middle, so the pockets read as a ring. */
 .odds-wheel-box::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 32%;
   border-radius: 50%;

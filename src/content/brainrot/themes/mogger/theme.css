@@ -1,7 +1,7 @@
 /* Mogger theme-only styles. Every rule is scoped to this theme. */
 
 /* Celebration: aggressive red slash animation. */
-[data-theme="mogger"] .deco-celebration {
+[data-theme='mogger'] .deco-celebration {
   width: 72px;
   height: 72px;
   background: #ff4d4d;
@@ -9,16 +9,24 @@
   animation: mogger-slash 0.5s ease-out infinite alternate;
 }
 @keyframes mogger-slash {
-  from { transform: skewX(-10deg) scaleX(0.8); opacity: 0.7; }
-  to { transform: skewX(0deg) scaleX(1); opacity: 1; }
+  from {
+    transform: skewX(-10deg) scaleX(0.8);
+    opacity: 0.7;
+  }
+  to {
+    transform: skewX(0deg) scaleX(1);
+    opacity: 1;
+  }
 }
-[data-reduce-motion="true"][data-theme="mogger"] .deco-celebration,
+[data-reduce-motion='true'][data-theme='mogger'] .deco-celebration,
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="mogger"] .deco-celebration { animation: none; }
+  [data-theme='mogger'] .deco-celebration {
+    animation: none;
+  }
 }
 
 /* Red-to-pink logo. */
-[data-theme="mogger"] .logo span {
+[data-theme='mogger'] .logo span {
   background: linear-gradient(90deg, #ff4d4d, #ff9a8f);
   -webkit-background-clip: text;
   background-clip: text;
@@ -26,11 +34,7 @@
 }
 
 /* Sharp diagonal slashes on the header and tab bar. */
-[data-theme="mogger"] .hdr,
-[data-theme="mogger"] .tabbar {
-  background-image: repeating-linear-gradient(
-    115deg,
-    rgba(255, 77, 77, 0.06) 0 2px,
-    transparent 2px 16px
-  );
+[data-theme='mogger'] .hdr,
+[data-theme='mogger'] .tabbar {
+  background-image: repeating-linear-gradient(115deg, rgba(255, 77, 77, 0.06) 0 2px, transparent 2px 16px);
 }

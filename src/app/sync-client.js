@@ -23,7 +23,19 @@ export function emptySyncView() {
 function publicPairing(pairing) {
   if (!pairing) return null;
   const { id, role, stage, peer, account, attempts, accepted, confirmed, reason, expiresAt } = pairing;
-  return { id, role, stage, peer, account, attempts: attempts || 0, accepted, confirmed, reason, expiresAt, code: role === 'responder' ? pairing.code : undefined };
+  return {
+    id,
+    role,
+    stage,
+    peer,
+    account,
+    attempts: attempts || 0,
+    accepted,
+    confirmed,
+    reason,
+    expiresAt,
+    code: role === 'responder' ? pairing.code : undefined,
+  };
 }
 
 /** Paired devices without keys. */

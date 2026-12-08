@@ -27,8 +27,14 @@ test('IT-01 register, save data, sign out and sign in restores the same account'
 
   const signedIn = await backend.signIn('SAM@example.com', 'password123');
   assert.equal(signedIn.id, user.id);
-  assert.deepEqual((await backend.getTasks()).map((saved) => saved.title), ['Write test report']);
-  assert.deepEqual((await backend.getSessions()).map((saved) => saved.id), ['s_it_01']);
+  assert.deepEqual(
+    (await backend.getTasks()).map((saved) => saved.title),
+    ['Write test report']
+  );
+  assert.deepEqual(
+    (await backend.getSessions()).map((saved) => saved.id),
+    ['s_it_01']
+  );
 });
 
 test('IT-02 password reset rejects the old password and accepts the replacement', async () => {
@@ -63,5 +69,8 @@ test('IT-04 separate accounts cannot see each other’s saved tasks', async () =
   await backend.signOut();
 
   await backend.signIn('first@example.com', 'password123');
-  assert.deepEqual((await backend.getTasks()).map((task) => task.title), ['Private to first']);
+  assert.deepEqual(
+    (await backend.getTasks()).map((task) => task.title),
+    ['Private to first']
+  );
 });

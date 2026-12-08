@@ -62,6 +62,13 @@ Run the unit, integration, system, and security tests with a single command:
 npm test
 ```
 
+## Linting and Formatting
+ESLint finds likely mistakes and Prettier keeps the code layout consistent. GitHub Actions runs both checks on every push and pull request. They need Node.js 20.19+, 22.13+ or 24+, and an internet connection the first time.
+```bash
+npm run format   # fix the formatting
+npm run lint     # check for mistakes and formatting
+```
+
 ---
 
 ## Team Members & Roles

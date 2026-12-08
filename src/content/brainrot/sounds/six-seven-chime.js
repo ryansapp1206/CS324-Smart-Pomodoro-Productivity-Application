@@ -12,5 +12,4 @@ export default {
     default: new URL('./67-russian.mp3', import.meta.url).href, // every other event
   },
   preview: ['sessionEnd', 'default'], // what the Shop's preview button plays
-
 };

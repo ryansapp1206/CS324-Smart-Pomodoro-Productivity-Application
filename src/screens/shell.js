@@ -101,7 +101,9 @@ function deadlineBanner(app) {
     });
   }
   const list = items
-    .map((item) => `<li>${escapeHtml(item.title)} <span class="muted">· ${t(item.when === 'today' ? 'notif.dueToday' : 'notif.dueTomorrow')}</span></li>`)
+    .map(
+      (item) => `<li>${escapeHtml(item.title)} <span class="muted">· ${t(item.when === 'today' ? 'notif.dueToday' : 'notif.dueTomorrow')}</span></li>`
+    )
     .join('');
   const content = `
     <div class="b-title">${heading}</div>
@@ -116,10 +118,15 @@ function statusBanners(app) {
 
   if (app.failedSave) {
     const retry = actionButton('retrySave', t('sync.retry'), { className: 'btn btn-sm', icon: 'refresh', disabled: app.syncState === 'syncing' });
-    html += banner('danger', 'alert', `<div>${t('sync.failedBody')}</div><div class="small">${app.failedSave.message}</div><div class="banner-actions">${retry}</div>`, {
-      role: 'alert',
-      trailing: closeBannerButton('failedSave'),
-    });
+    html += banner(
+      'danger',
+      'alert',
+      `<div>${t('sync.failedBody')}</div><div class="small">${app.failedSave.message}</div><div class="banner-actions">${retry}</div>`,
+      {
+        role: 'alert',
+        trailing: closeBannerButton('failedSave'),
+      }
+    );
   }
 
   // pendingVisibleAt delays this banner a few seconds, so a session that saves

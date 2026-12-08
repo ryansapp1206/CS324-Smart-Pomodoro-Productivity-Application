@@ -74,7 +74,10 @@ function firewallCommands(app) {
   if (/Mac OS X/.test(agent)) {
     return {
       name: 'macOS',
-      commands: ['sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$(command -v node)"', 'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$(command -v node)"'],
+      commands: [
+        'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add "$(command -v node)"',
+        'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$(command -v node)"',
+      ],
     };
   }
   return {
@@ -164,7 +167,11 @@ function pairingCard(app) {
       break;
     default: {
       const reasonKey = 'sync.pair.reason.' + (pairing.reason || 'cancelled');
-      const reason = BASE_COPY[reasonKey] ? t(reasonKey, vars) : pairing.reason && BASE_COPY['sync.err.' + pairing.reason] ? t('sync.err.' + pairing.reason) : t('sync.pair.reason.cancelled');
+      const reason = BASE_COPY[reasonKey]
+        ? t(reasonKey, vars)
+        : pairing.reason && BASE_COPY['sync.err.' + pairing.reason]
+          ? t('sync.err.' + pairing.reason)
+          : t('sync.pair.reason.cancelled');
       body = `
         <div class="pair-title">${t('sync.pair.ended', vars)}</div>
         <p class="small muted">${reason}</p>
@@ -269,7 +276,9 @@ function nearbyCard(app) {
       .join('')}</ul>`;
   }
   const empty = (status.otherComputers || []).filter((computer) => !computer.devices);
-  const emptyNotes = empty.map((computer) => `<p class="small muted">${icon('info')} ${t('sync.emptyComputer', { name: computer.name, address: computer.address })}</p>`).join('');
+  const emptyNotes = empty
+    .map((computer) => `<p class="small muted">${icon('info')} ${t('sync.emptyComputer', { name: computer.name, address: computer.address })}</p>`)
+    .join('');
   return `
     <div class="sec-label">${t('sync.nearby')}</div>
     <section class="card">

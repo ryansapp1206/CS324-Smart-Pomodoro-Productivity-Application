@@ -53,13 +53,18 @@ function takeResetCode() {
   const query = params.toString();
   try {
     history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
-  } catch { /* the link still works once */ }
+  } catch {
+    /* the link still works once */
+  }
   return code;
 }
 
 async function checkResetLink(code) {
-  try { return { email: await data.checkResetCode(code) }; }
-  catch { return { error: t('auth.err.resetLink') }; }
+  try {
+    return { email: await data.checkResetCode(code) };
+  } catch {
+    return { error: t('auth.err.resetLink') };
+  }
 }
 
 async function openResetScreen(app, email, code, wasSignedIn) {
@@ -84,7 +89,7 @@ export async function boot(app) {
   app.timer = (await storage.get(STORAGE_KEYS.timer)) || createIdleTimer();
   listenToBackground(app);
   startClock(app);
-  
+
   const resetCode = takeResetCode();
   const resetLink = resetCode === null ? null : await checkResetLink(resetCode);
   const user = await data.getCurrentUser();

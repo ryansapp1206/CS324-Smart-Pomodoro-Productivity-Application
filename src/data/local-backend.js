@@ -163,7 +163,12 @@ async function passwordMatches(user, password) {
 
 export async function signIn(email, password) {
   const store = await loadStore();
-  const user = store.users[String(email || '').trim().toLowerCase()];
+  const user =
+    store.users[
+      String(email || '')
+        .trim()
+        .toLowerCase()
+    ];
   if (!user || !(await passwordMatches(user, password))) {
     throw new DataError('invalid-credentials', 'auth.err.generic');
   }

@@ -21,7 +21,7 @@ test('IT-06 session union: same ID from different device is kept if first', asyn
   // Remote session with same ID but different duration
   const remote = {
     v: 1,
-    sessions: [{ ...session, durationMinutes: 30 }]
+    sessions: [{ ...session, durationMinutes: 30 }],
   };
 
   const { snapshot } = await backend.importSnapshot(remote);

@@ -2,9 +2,7 @@
    Synthesized in the browser: no audio files. */
 
 const C3 = 131;
-const D3 = 147;
 const E3 = 165;
-const F3 = 175;
 const G3 = 196;
 const A3 = 220;
 const C4 = 262;
@@ -38,12 +36,8 @@ const SOUNDS = {
     { frequency: E4, startAt: 0.3, duration: 0.6, wave: 'sine', volume: 0.2 },
     { frequency: G4, startAt: 0.45, duration: 0.8, wave: 'sine', volume: 0.15 },
   ],
-  smallWin: [
-    { frequency: 587, duration: 0.08, wave: 'sine', volume: 0.08 },
-  ],
-  stopEarly: [
-    { frequency: 220, slideTo: 165, duration: 0.5, wave: 'triangle', volume: 0.15 },
-  ],
+  smallWin: [{ frequency: 587, duration: 0.08, wave: 'sine', volume: 0.08 }],
+  stopEarly: [{ frequency: 220, slideTo: 165, duration: 0.5, wave: 'triangle', volume: 0.15 }],
 };
 
 export default {

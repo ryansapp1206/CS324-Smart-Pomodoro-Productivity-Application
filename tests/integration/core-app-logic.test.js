@@ -76,19 +76,19 @@ test('IT-12 profile: updating display name updates auth storage', async () => {
 });
 
 test('IT-13 timer: auto-start setting logic', async () => {
-    const settings = {
-      ...backend.DEFAULT_SETTINGS,
-      durations: { focus: 25, shortBreak: 5, longBreak: 15 },
-      autoStart: true
-    };
-    // Start a focus timer first
-    let timer = rules.start(rules.createIdleTimer(), settings);
-    assert.equal(timer.status, 'running');
-    // Finish the session while autoStart is on
-    const result = rules.finish(timer, settings);
-    assert.equal(result.autoStarted, true);
-    assert.equal(result.timer.status, 'running');
-    // Verify it moved to short break and is running
-    assert.equal(result.timer.mode, 'short');
-    assert.equal(result.timer.status, 'running');
+  const settings = {
+    ...backend.DEFAULT_SETTINGS,
+    durations: { focus: 25, shortBreak: 5, longBreak: 15 },
+    autoStart: true,
+  };
+  // Start a focus timer first
+  const timer = rules.start(rules.createIdleTimer(), settings);
+  assert.equal(timer.status, 'running');
+  // Finish the session while autoStart is on
+  const result = rules.finish(timer, settings);
+  assert.equal(result.autoStarted, true);
+  assert.equal(result.timer.status, 'running');
+  // Verify it moved to short break and is running
+  assert.equal(result.timer.mode, 'short');
+  assert.equal(result.timer.status, 'running');
 });

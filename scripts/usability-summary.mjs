@@ -27,12 +27,17 @@ export function parseCsv(text) {
   let row = [];
   let field = '';
   let quoted = false;
-  const push = () => { row.push(field.trim()); field = ''; };
+  const push = () => {
+    row.push(field.trim());
+    field = '';
+  };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
     else if (c === ',') push();
@@ -123,9 +128,14 @@ export function buildReport(dir) {
   out.push('## Task results', '');
   if (!tasks.length) out.push('_No rows in tasks.csv yet._', '');
   else {
-    out.push('| Task | Participants | Completed unaided | Completed with help | Failed | Completion (any) | Median time (s) | Mean errors |', '|---|---|---|---|---|---|---|---|');
+    out.push(
+      '| Task | Participants | Completed unaided | Completed with help | Failed | Completion (any) | Median time (s) | Mean errors |',
+      '|---|---|---|---|---|---|---|---|'
+    );
     for (const t of summarizeTasks(tasks)) {
-      out.push(`| ${t.task} | ${t.n} | ${t.success} (${pct(t.success, t.n)}) | ${t.assisted} | ${t.fail} | ${pct(t.success + t.assisted, t.n)} | ${fmt(t.medianSeconds, 0)} | ${fmt(t.meanErrors, 1)} |`);
+      out.push(
+        `| ${t.task} | ${t.n} | ${t.success} (${pct(t.success, t.n)}) | ${t.assisted} | ${t.fail} | ${pct(t.success + t.assisted, t.n)} | ${fmt(t.medianSeconds, 0)} | ${fmt(t.meanErrors, 1)} |`
+      );
     }
     out.push('');
   }
@@ -136,7 +146,11 @@ export function buildReport(dir) {
     const result = summarizeSus(sus);
     out.push('| Participant | SUS score (0-100) |', '|---|---|');
     for (const s of result.scores) out.push(`| ${s.participant} | ${fmt(s.score, 1)} |`);
-    out.push('', `Mean SUS: **${fmt(result.mean, 1)}** (lowest ${fmt(result.min, 1)}, highest ${fmt(result.max, 1)}). A score of about 68 is the commonly cited average.`, '');
+    out.push(
+      '',
+      `Mean SUS: **${fmt(result.mean, 1)}** (lowest ${fmt(result.min, 1)}, highest ${fmt(result.max, 1)}). A score of about 68 is the commonly cited average.`,
+      ''
+    );
   }
   return out.join('\n');
 }

@@ -4,7 +4,9 @@
   "type": "module",
   "description": "Smart Pomodoro productivity app (CS 324). No dependencies: tests use Node's built-in test runner.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "lint": "npx --yes eslint@10.1.0 . && npx --yes prettier@3.8.1 --check .",
+    "format": "npx --yes prettier@3.8.1 --write ."
   },
   "engines": {
     "node": ">=20"

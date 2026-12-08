@@ -16,13 +16,7 @@ import { hasBrainrotUnlock } from '../shop/progress.js';
 import { playPackEvent, setOutputLevel, stopSound } from '../audio/player.js';
 import { saveChange } from '../app/saving.js';
 import { applyAppearance, shareSettings } from '../app/account.js';
-import {
-  DURATION_LABEL_KEYS,
-  createSettingsDraft,
-  draftToSettings,
-  hasUnsavedSettings,
-  settingsErrors,
-} from '../app/settings-draft.js';
+import { DURATION_LABEL_KEYS, createSettingsDraft, draftToSettings, hasUnsavedSettings, settingsErrors } from '../app/settings-draft.js';
 import { requestNotificationPermission } from '../services/index.js';
 import { actionButton, swatchHtml, switchRow } from '../ui/components.js';
 import { playFirstBrainrotSound } from './odds.js';

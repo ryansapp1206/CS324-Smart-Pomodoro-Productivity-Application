@@ -110,7 +110,7 @@
   font-weight: 600;
   font-size: 12.5px;
 }
-.chip[aria-pressed="true"] {
+.chip[aria-pressed='true'] {
   background: var(--text);
   color: var(--surface);
   border-color: var(--text);
@@ -148,7 +148,7 @@
 .pick:hover {
   background: var(--surface-sunken);
 }
-.pick[aria-pressed="true"] {
+.pick[aria-pressed='true'] {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 8%, var(--surface));
 }
@@ -159,7 +159,7 @@
   border: 2px solid var(--border-strong);
   flex: 0 0 auto;
 }
-.pick[aria-pressed="true"] .radio {
+.pick[aria-pressed='true'] .radio {
   border: 5px solid var(--primary);
 }
 .pick-main {

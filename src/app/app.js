@@ -141,10 +141,13 @@ export class App {
     // At most 3 on screen; the oldest goes first. Each one removes itself after a few seconds.
     if (this.toasts.length > 3) this.toasts.shift();
     this.renderToasts();
-    setTimeout(() => {
-      this.toasts = this.toasts.filter((other) => other.id !== toast.id);
-      this.renderToasts();
-    }, action ? 8000 : 4000);
+    setTimeout(
+      () => {
+        this.toasts = this.toasts.filter((other) => other.id !== toast.id);
+        this.renderToasts();
+      },
+      action ? 8000 : 4000
+    );
   }
 
   // Ids of the achievements unlocked so far.
@@ -203,8 +206,7 @@ export class App {
       this.render();
     };
 
-    const leavingDirtySettings =
-      this.ui.tab === 'settings' && this.ui.screen === 'main' && destination !== 'settings' && hasUnsavedSettings(this);
+    const leavingDirtySettings = this.ui.tab === 'settings' && this.ui.screen === 'main' && destination !== 'settings' && hasUnsavedSettings(this);
 
     if (!leavingDirtySettings) return go();
     this.askConfirm({

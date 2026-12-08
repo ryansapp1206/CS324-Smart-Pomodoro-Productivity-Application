@@ -45,7 +45,11 @@ export function sanitizeSnapshot(input = {}) {
   const purchases = new Map();
   for (const raw of Array.isArray(input.purchases) ? input.purchases : []) {
     if (!raw || typeof raw.itemId !== 'string' || !/^[a-z]+:[\w-]+$/.test(raw.itemId)) continue;
-    const purchase = { itemId: raw.itemId, price: Math.max(0, Math.round(Number(raw.price) || 0)), purchasedAt: isIso(raw.purchasedAt) ? raw.purchasedAt : new Date(0).toISOString() };
+    const purchase = {
+      itemId: raw.itemId,
+      price: Math.max(0, Math.round(Number(raw.price) || 0)),
+      purchasedAt: isIso(raw.purchasedAt) ? raw.purchasedAt : new Date(0).toISOString(),
+    };
     const existing = purchases.get(purchase.itemId);
     if (!existing || purchase.purchasedAt < existing.purchasedAt) purchases.set(purchase.itemId, purchase);
   }

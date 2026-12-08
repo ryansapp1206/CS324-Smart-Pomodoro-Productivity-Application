@@ -66,7 +66,10 @@ test('UT-47 device sync never drops the unlock, whichever device is newer', () =
   const unlocked = sanitizeSnapshot({ purchases: [grant], settingsUpdatedAt: '2026-12-01T00:00:00.000Z' });
   const locked = sanitizeSnapshot({ purchases: [], settingsUpdatedAt: '2026-12-31T00:00:00.000Z' });
   for (const merged of [mergeSnapshots(unlocked, locked), mergeSnapshots(locked, unlocked)]) {
-    assert.deepEqual(merged.purchases.map((purchase) => purchase.itemId), [BRAINROT_GRANT]);
+    assert.deepEqual(
+      merged.purchases.map((purchase) => purchase.itemId),
+      [BRAINROT_GRANT]
+    );
   }
 });
 

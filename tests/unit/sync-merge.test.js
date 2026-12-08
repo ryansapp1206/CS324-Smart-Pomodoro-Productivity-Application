@@ -33,17 +33,32 @@ test('UT-36 a deletion beats an older edit, but a newer edit brings the task bac
 
 test('UT-37 sessions and purchases from both devices are combined without duplicates', () => {
   const a = {
-    sessions: [{ id: 's1', startedAt: ago(3), durationMinutes: 25 }, { id: 's2', startedAt: ago(2), durationMinutes: 25 }],
+    sessions: [
+      { id: 's1', startedAt: ago(3), durationMinutes: 25 },
+      { id: 's2', startedAt: ago(2), durationMinutes: 25 },
+    ],
     purchases: [{ itemId: 'theme:ocean', price: 100, purchasedAt: ago(4) }],
   };
   const b = {
-    sessions: [{ id: 's2', startedAt: ago(2), durationMinutes: 25 }, { id: 's3', startedAt: ago(1), durationMinutes: 25 }],
-    purchases: [{ itemId: 'theme:ocean', price: 100, purchasedAt: ago(6) }, { itemId: 'sound:ocean-chime', price: 100, purchasedAt: ago(1) }],
+    sessions: [
+      { id: 's2', startedAt: ago(2), durationMinutes: 25 },
+      { id: 's3', startedAt: ago(1), durationMinutes: 25 },
+    ],
+    purchases: [
+      { itemId: 'theme:ocean', price: 100, purchasedAt: ago(6) },
+      { itemId: 'sound:ocean-chime', price: 100, purchasedAt: ago(1) },
+    ],
   };
   const result = mergeSnapshots(snap(a), snap(b));
-  assert.deepEqual(result.sessions.map((s) => s.id), ['s1', 's2', 's3']);
+  assert.deepEqual(
+    result.sessions.map((s) => s.id),
+    ['s1', 's2', 's3']
+  );
   assert.equal(result.purchases.length, 2);
-  assert.equal(result.purchases.find((p) => p.itemId === 'theme:ocean').purchasedAt, snap(b).purchases.find((p) => p.itemId === 'theme:ocean').purchasedAt); // earliest purchase kept
+  assert.equal(
+    result.purchases.find((p) => p.itemId === 'theme:ocean').purchasedAt,
+    snap(b).purchases.find((p) => p.itemId === 'theme:ocean').purchasedAt
+  ); // earliest purchase kept
 });
 
 test('UT-38 merging the same snapshot again changes nothing (safe retries)', () => {
@@ -57,7 +72,10 @@ test('UT-38 merging the same snapshot again changes nothing (safe retries)', () 
 test('UT-39 settings and display name: the most recently saved copy wins', () => {
   const older = { settings: { durations: { focus: 30 } }, settingsUpdatedAt: ago(5), profile: { displayName: 'Old Name', updatedAt: ago(5) } };
   const newer = { settings: { durations: { focus: 45 } }, settingsUpdatedAt: ago(1), profile: { displayName: 'New Name', updatedAt: ago(1) } };
-  for (const [x, y] of [[older, newer], [newer, older]]) {
+  for (const [x, y] of [
+    [older, newer],
+    [newer, older],
+  ]) {
     const result = mergeSnapshots(snap(x), snap(y));
     assert.equal(result.settings.durations.focus, 45);
     assert.equal(result.profile.displayName, 'New Name');
@@ -76,7 +94,10 @@ test('UT-40 sanitizing drops malformed entries instead of trusting another devic
     purchases: [{ itemId: 'not a valid id!', price: 5 }],
     deletedTasks: { old: ago(400), recent: ago(3) },
   });
-  assert.deepEqual(result.tasks.map((t) => t.id), ['ok']);
+  assert.deepEqual(
+    result.tasks.map((t) => t.id),
+    ['ok']
+  );
   assert.equal(result.sessions.length, 0);
   assert.equal(result.purchases.length, 0);
   assert.deepEqual(Object.keys(result.deletedTasks), ['recent']); // markers older than ~6 months are forgotten

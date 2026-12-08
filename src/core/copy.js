@@ -228,7 +228,8 @@ export const BASE_COPY = {
   'stats.achHideLabel': 'Hide the achievements list',
   'stats.achShowLabel': 'Show the achievements list',
   'set.showAchievements': 'Show achievements',
-  'set.showAchievementsSub': 'The achievements list on Stats and the unlock pop-ups. Turn off to hide them. Your progress and {currency} rewards are still tracked.',
+  'set.showAchievementsSub':
+    'The achievements list on Stats and the unlock pop-ups. Turn off to hide them. Your progress and {currency} rewards are still tracked.',
   'stats.empty.title': 'No focus sessions yet',
   'stats.empty.body': 'Finish your first one and your stats will show up here.',
   'stats.empty.cta': 'Start focusing',
@@ -330,8 +331,7 @@ export const BASE_COPY = {
   'set.minutes': 'min',
   'set.err.range': '{label} must be a whole number from {min} to {max} minutes.',
   'set.longEvery': 'A long break comes after every 4 focus sessions.',
-  'set.applyNote':
-    'New lengths apply right away to a timer that hasn’t started. A session already under way keeps its time.',
+  'set.applyNote': 'New lengths apply right away to a timer that hasn’t started. A session already under way keeps its time.',
   'set.autoStart': 'Auto-start next session',
   'set.autoStartSub': 'Start the next focus or break as soon as the last one ends.',
   'set.notif': 'Notifications',
@@ -464,7 +464,8 @@ export const BASE_COPY = {
   'sync.service.offline': 'The sync service isn’t running on this computer.',
   'sync.service.unknown': 'Looking for the sync service…',
   'sync.service.error': 'The sync service refused the connection ({code}).',
-  'sync.service.offlineBody': 'Browsers can’t use the network port themselves, so a small helper does it. Start it on every device you want to sync (needs Node.js 18+):',
+  'sync.service.offlineBody':
+    'Browsers can’t use the network port themselves, so a small helper does it. Start it on every device you want to sync (needs Node.js 18+):',
   'sync.service.download': 'Download pomodoro-sync.mjs',
   'sync.service.autostart': 'To start it automatically when you log in:',
   'sync.paired': 'Paired devices',
@@ -497,11 +498,13 @@ export const BASE_COPY = {
   'sync.addButton': 'Add',
   'sync.addDone': 'Found {name}. Its devices now show under Nearby devices.',
   'sync.trouble': 'Troubleshooting: a device doesn’t appear',
-  'sync.trouble.firewall': '1. Open the sync port in this computer’s firewall. Run this in a terminal on this computer (it asks for your password; on Windows use a terminal opened with “Run as administrator”):',
+  'sync.trouble.firewall':
+    '1. Open the sync port in this computer’s firewall. Run this in a terminal on this computer (it asks for your password; on Windows use a terminal opened with “Run as administrator”):',
   'sync.trouble.firewallManual': 'It runs these commands for {firewall}:',
   'sync.trouble.firewallGuess': 'Or run the commands for your system yourself:',
   'sync.trouble.doctor': '2. Check what’s blocking it. This tests the port, the firewall and the network, and says what to fix:',
-  'sync.trouble.same': '3. Do the same on the other device. Both must be on the same network: guest Wi-Fi, “client isolation” on the router and VPNs keep devices apart.',
+  'sync.trouble.same':
+    '3. Do the same on the other device. Both must be on the same network: guest Wi-Fi, “client isolation” on the router and VPNs keep devices apart.',
   'sync.trouble.addresses': 'This computer’s address: {addresses}. If broadcasts are blocked, add it by address on the other device.',
   'sync.copy': 'Copy',
   'sync.copied': 'Copied.',

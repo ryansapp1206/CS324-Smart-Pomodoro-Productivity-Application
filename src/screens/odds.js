@@ -50,8 +50,7 @@ let rigged = false;
 export const isRigged = () => rigged;
 export const setRigged = (isOn) => (rigged = isOn);
 
-const motionReduced = () =>
-  document.documentElement.dataset.reduceMotion === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionReduced = () => document.documentElement.dataset.reduceMotion === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const resumeAt = (startedAt) => `animation-delay:${startedAt - Date.now()}ms`;
 const UNLOCK_SOUND = new URL('../odds/unlock.mp3', import.meta.url).href;
 const NOICE_SOUND = new URL('../odds/noice.mp3', import.meta.url).href;
@@ -70,7 +69,10 @@ const WHEEL_BACKGROUND = `conic-gradient(${Array.from({ length: POCKETS }, (_, p
 const quarterUrl = (side) => new URL(`../odds/quarter-${side}.webp`, import.meta.url).href;
 const quarter = (side) => `<img src="${quarterUrl(side)}" alt="" draggable="false">`;
 let preloaded = null; // loaded while the letter is still on, so the quarter is there the moment it pops off
-const COIN_EDGE = Array.from({ length: 9 }, (_, i) => `<i class="odds-edge${i > 2 && i < 6 ? ' copper' : ''}" style="transform:translateZ(${i - 4}px)"></i>`).join('');
+const COIN_EDGE = Array.from(
+  { length: 9 },
+  (_, i) => `<i class="odds-edge${i > 2 && i < 6 ? ' copper' : ''}" style="transform:translateZ(${i - 4}px)"></i>`
+).join('');
 
 // Small drawings that take the letter's place.
 const SLOT_ART = {
@@ -380,7 +382,8 @@ function showUnlocked(app, game) {
 
 /** Download what the unlock needs while blackjack is being played, so it plays without gaps. */
 function preloadUnlock() {
-  for (const url of [UNLOCK_SOUND, letterUrl('letter'), letterUrl('letter-cracked'), letterUrl('letter-mask'), getTheme('brainrot').stylesheet]) fetch(url).catch(() => {});
+  for (const url of [UNLOCK_SOUND, letterUrl('letter'), letterUrl('letter-cracked'), letterUrl('letter-mask'), getTheme('brainrot').stylesheet])
+    fetch(url).catch(() => {});
 }
 
 /** "Noice", only the first time this account switches Brainrot mode on (called from the Settings switch). */

@@ -1,0 +1,6 @@
+# Built files and the frozen prototype
+dist/
+design/
+
+# Documents are written by hand
+*.md

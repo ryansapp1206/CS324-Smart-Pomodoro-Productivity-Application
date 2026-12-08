@@ -14,14 +14,7 @@ const ohhh = (startAt = 0) => ({ src: clip('ohhh'), startAt, duration: 2600 });
 const SHOT_AT = 450;
 
 /** Four sessions in a row: everything at once, for as long as the sound lasts. Later clips are drawn on top. */
-const montage = [
-  money(600),
-  money(3100),
-  omg(4000),
-  boom(SHOT_AT),
-  ohhh(1200),
-  { src: clip('quickscope'), duration: 2560 },
-];
+const montage = [money(600), money(3100), omg(4000), boom(SHOT_AT), ohhh(1200), { src: clip('quickscope'), duration: 2560 }];
 
 export default {
   id: 'mlg',

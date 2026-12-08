@@ -61,7 +61,10 @@ export const scheduler = {
       if (!existing) alarms.create(name, { periodInMinutes: Math.max(0.5, ms / 60000) });
       return;
     }
-    timers.set(name, setInterval(() => fire(name), ms));
+    timers.set(
+      name,
+      setInterval(() => fire(name), ms)
+    );
   },
 
   cancel(name) {

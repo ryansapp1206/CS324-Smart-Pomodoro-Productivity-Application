@@ -68,7 +68,9 @@ export function commitmentFor(publicKey, nonce) {
 
 /** The 6-digit code both devices show. It depends on both public keys and both nonces. */
 export async function verificationCode({ initiatorKey, responderKey, initiatorNonce, responderNonce }) {
-  const digest = new Uint8Array(await subtle.digest('SHA-256', encoder.encode(['pomodoro-code-v1', initiatorKey, responderKey, initiatorNonce, responderNonce].join('|'))));
+  const digest = new Uint8Array(
+    await subtle.digest('SHA-256', encoder.encode(['pomodoro-code-v1', initiatorKey, responderKey, initiatorNonce, responderNonce].join('|')))
+  );
   const number = ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) >>> 0;
   return String(number % 1000000).padStart(6, '0');
 }
