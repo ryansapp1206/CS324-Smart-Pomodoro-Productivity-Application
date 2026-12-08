@@ -4,7 +4,7 @@
 
 The primary web app is hosted on **GitHub Pages** and deployed automatically using GitHub Actions.
 
-- **Live URL**: `https://ryansapp1206.github.io/cs324`
+- **Live URL**: `https://ryansapp1206.github.io/CS324-Smart-Pomodoro-Productivity-Application/`
 
 ### Automatic CI/CD Pipeline
 Every push to the `main` branch triggers the GitHub Actions workflow `.github/workflows/build.yml` (or `test.yml` for tests):
