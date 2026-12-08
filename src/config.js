@@ -18,9 +18,9 @@
 export const CONFIG = {
   backend: 'local',
   syncPort: 47821,
-  syncDownloadUrl: 'https://ryansapp1206.github.io/cs324/downloads/pomodoro-sync.mjs',
+  syncDownloadUrl: 'https://ryansapp1206.github.io/CS324-Smart-Pomodoro-Productivity-Application/downloads/pomodoro-sync.mjs',
   devTools: false,
-  siteUrl: 'https://ryansapp1206.github.io/cs324/',
+  siteUrl: 'https://ryansapp1206.github.io/CS324-Smart-Pomodoro-Productivity-Application/',
   emailjs: {
     serviceId: 'service_cq5ad7b',
     templateId: 'template_d1whwx8',
