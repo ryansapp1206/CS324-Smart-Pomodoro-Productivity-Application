@@ -90,7 +90,22 @@ These are the answers from P2 to P5. No open answers were recorded for P1.
 
 ## 7. Accessibility
 
-Accessibility checks were not completed.
+### Lighthouse
+
+The deployed app's dashboard screen (signed in) was checked with Lighthouse in Chrome DevTools on 2026-12-07. It scored **100 out of 100** for Accessibility.
+
+- **Passed:** 18 audits, including colour contrast, button names, ARIA roles and attributes, touch target size, the page title, the language attribute, and a main landmark
+- **Not applicable:** 45 audits
+- **Failed:** none
+- **Manual checks:** Lighthouse lists 10 items it can't test itself, such as tab order and focus handling. They are in the first screenshot below and were not part of the score.
+
+![Lighthouse accessibility score of 100, with the 10 items to check manually](usability/screenshots/lighthouse-accessibility-score.png)
+
+![Lighthouse passed audits: 18 passed](usability/screenshots/lighthouse-accessibility-passed-audits.png)
+
+### Phones
+
+P1 (phone, Chrome), P4 (iPhone, Safari) and P5 (Android, Chrome) completed every task on their phones.
 
 ## 8. Design changes made
 
