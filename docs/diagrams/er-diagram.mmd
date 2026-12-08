@@ -1,0 +1,53 @@
+erDiagram
+    USER ||--o{ TASK : "owns"
+    USER ||--o{ SESSION : "completes"
+    USER ||--o{ PURCHASE : "makes"
+    USER ||--|| SETTINGS : "has"
+    USER ||--o| PASSWORD_RESET : "may have one pending"
+    TASK |o--o{ SESSION : "focused on (optional)"
+
+    USER {
+        string id PK
+        string email UK
+        string displayName
+        string salt
+        string passwordHash
+        string createdAt
+    }
+    TASK {
+        string id PK
+        string title
+        string description
+        string priority
+        string dueDate
+        boolean completed
+        string completedAt
+        string createdAt
+        string updatedAt
+    }
+    SESSION {
+        string id PK
+        string taskId FK
+        string startedAt
+        number durationMinutes
+    }
+    PURCHASE {
+        string itemId
+        number price
+        string purchasedAt
+    }
+    SETTINGS {
+        object durations
+        boolean alertSound
+        number volume
+        string theme
+        string soundPack
+        string mode
+        boolean autoStart
+        string taskSort
+    }
+    PASSWORD_RESET {
+        string email FK
+        string codeHash
+        number expiresAt
+    }
