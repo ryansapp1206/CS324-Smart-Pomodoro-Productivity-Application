@@ -12,9 +12,9 @@ The diagram is generated from [`diagrams/architecture-diagram.dot`](diagrams/arc
 - **UI Layer (Vanilla JS/HTML/CSS)**: Renders screens and handles user interactions.
 - **Application Logic (App Services)**: Manages the timer state, task orchestration, and shop/stats calculations.
 - **Services**: The timer scheduler, alerts and sound, the session queue, and the sync engine.
-- **Data Access Layer (local-backend.js)**: Abstracts storage operations and enforces validation.
-- **Storage Driver (storage.js)**: Handles the persistence to `localStorage` (web) or `chrome.storage.local` (extension).
-- **Sync Protocol (sync-client.js & merge.js)**: Manages snapshots and conflict resolution through the local sync helper on the LAN.
+- **Data Access Layer (`src/data/local-backend.js`)**: Abstracts storage operations and enforces validation.
+- **Storage Driver (`src/core/storage.js`)**: Handles the persistence to `localStorage` (web) or `chrome.storage.local` (extension).
+- **Sync (`src/sync/engine.js`, `merge.js`, `crypto.js`, `relay.js`, and `src/app/sync-client.js`)**: Builds encrypted snapshots, merges them without duplicates, and talks to the local sync helper (`sync-service/pomodoro-sync.mjs`) on the LAN.
 
 ### Data Flow
 1. A screen calls a function in the data access layer, for example to add a task or record a finished focus session.
