@@ -7,7 +7,7 @@
 - Tasks completed without help: 35 of 35 attempts (100%)
 - Biggest problems found: 1) the timer-length settings are hard to find (P1, P2, P3) 2) creating a task was slow for one
   participant (P5) 3) syncing between devices isn't easy enough (P5)
-- Changes made because of the testing: none yet (see Section 8)
+- Changes made because of the testing: 2 (editable timer lengths on the Timer screen, a Complete button), plus 1 keyboard fix from the accessibility check (see Section 8)
 
 ## 2. Method
 
@@ -74,7 +74,7 @@ Severity: **Cosmetic** (noticed, no effect), **Minor** (slows people down), **Ma
 
 | ID | Problem | Task | Participants affected | Severity | Status |
 |----|---------|------|-----------------------|----------|--------|
-| U1 | Hard to find where to change the timer lengths | T3 | P1, P2, P3 | Minor | Open |
+| U1 | Hard to find where to change the timer lengths | T3 | P1, P2, P3 | Minor | Fixed, not retested (Section 8) |
 | U2 | Got stuck creating a task | T2 | P5 | Minor | Open |
 | U3 | Wanted an easier way to sync data across devices | Feedback | P5 | Minor | Open |
 
@@ -109,9 +109,35 @@ P1 (phone, Chrome), P4 (iPhone, Safari) and P5 (Android, Chrome) completed every
 
 ## 8. Design changes made
 
-No changes have been made from this feedback yet. U1 is the first one to fix, since it affected three of the five participants.
+Three changes were made after the testing sessions. None of them has been retested with participants. The screenshots were taken with a test account at the commit before each change and at the change itself.
+
+| Change | Why | Commit |
+|--------|-----|--------|
+| Timer lengths can be edited from the Timer screen | U1 (P1, P2, P3 could not find where to change them) | [`4aa0dab`](https://github.com/ryansapp1206/CS324-Smart-Pomodoro-Productivity-Application/commit/4aa0dab) |
+| Complete button on the Timer and Tasks screens | P4 was confused about completing tasks (Section 6) | [`4e0aa90`](https://github.com/ryansapp1206/CS324-Smart-Pomodoro-Productivity-Application/commit/4e0aa90) |
+| Space starts, pauses or resumes the timer, and Tab no longer loses focus at the volume slider | Keyboard check after the Lighthouse run (Section 7) | Dec 7, 2026 |
+
+### Edit timer lengths from the Timer screen
+
+Before, the lengths could only be changed in Settings. Now an **Edit times** link under the clock opens a Timer lengths pop-up with the focus, short break and long break lengths. A session that is already running keeps its current length.
+
+![Timer screen before and after, and the new Edit times pop-up](usability/screenshots/design-timer-lengths.png)
+
+### Complete button
+
+Before, a task was completed by tapping a small circle next to it on the Tasks screen, and nothing on the Timer screen completed it. Now each open task on the Tasks screen has a **Complete** button in place of the circle, and so does the task shown on the Timer screen. Completing a task also shows an Undo button in the confirmation message.
+
+![Tasks screen before and after](usability/screenshots/design-complete-button-tasks.png)
+
+![Timer screen with a task selected, before and after](usability/screenshots/design-complete-button-timer.png)
+
+### Keyboard fixes
+
+Space now starts, pauses or resumes the timer from anywhere on the Timer screen, not only when the Start button has been clicked. Before, pressing Tab after the Mute button moved focus to nothing on screens that support hover, because the volume slider was hidden. Now the slider appears and takes focus.
+
+![Tabbing past the Mute button, before and after](usability/screenshots/design-volume-tab.png)
 
 ## 9. Limitations
 
 Small sample (5 people), recruited by convenience and tested in one session each. P1 used an earlier build than P2 to P5
-(`v1.0`). Some task times are not reliable (see Section 4.1). Results show trends, not statistics.
+(`v1.0`). Some task times are not reliable (see Section 4.1). Results show trends, not statistics. The design changes in Section 8 were not retested with participants.
