@@ -1,0 +1,49 @@
+digraph RAModoro {
+  rankdir=TB; compound=true; nodesep=0.35; ranksep=0.55;
+  graph [fontname="Liberation Sans", fontsize=14, labeljust=l, pad=0.3];
+  node  [fontname="Liberation Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#444444", margin="0.15,0.08"];
+  edge  [fontname="Liberation Sans", fontsize=11, color="#555555"];
+
+  subgraph cluster_app {
+    label="The app (index.html and src/main.js): a web page, or the extension popup"; style="rounded,filled"; fillcolor="#f2f6ff"; color="#7a8fc9";
+    ui     [label="UI layer\nsrc/screens, src/ui, src/styles\nTimer, Tasks, Stats, Shop, Settings, Devices, Sign in", fillcolor="#dfe9ff"];
+    themes [label="Content and themes\nsrc/content, src/core/theme-engine.js\nprofessional and brainrot sets", fillcolor="#dfe9ff"];
+    logic  [label="App logic\nsrc/app\nstate, events, render, account, saving,\ntimer client, sync client", fillcolor="#dfe9ff"];
+  }
+
+  subgraph cluster_svc {
+    label="Services (src/services, src/sync): run in the page on the web, or in the extension background"; style="rounded,filled"; fillcolor="#f3fbf3"; color="#7fb27f";
+    timer  [label="Timer service\nand scheduler", fillcolor="#dff3df"];
+    alerts [label="Alerts, sound\nand reminders", fillcolor="#dff3df"];
+    queue  [label="Session queue\n(retries saving sessions)", fillcolor="#dff3df"];
+    sync   [label="Sync engine\npairing, encryption, merge", fillcolor="#dff3df"];
+  }
+
+  rules [label="Rules and calculations (no side effects)\nsrc/timer/rules.js, src/shop, src/sync/merge.js", fillcolor="#fff4d6", color="#c9a23a"];
+  data  [label="Data access layer\nsrc/data/index.js  to  local-backend.js\naccounts, tasks, sessions, settings, shop, validation", fillcolor="#efe3fa", color="#8a63b3"];
+  store [label="Storage driver\nsrc/core/storage.js", fillcolor="#fbe3e3", color="#b36363"];
+  ls    [label="localStorage\n(website)", shape=cylinder, fillcolor="#fbe3e3", color="#b36363"];
+  cs    [label="chrome.storage.local\n(extension)", shape=cylinder, fillcolor="#fbe3e3", color="#b36363"];
+
+  email  [label="EmailJS\nsends the password reset email", fillcolor="#eeeeee", style="filled,dashed"];
+  helper [label="Local sync helper\nsync-service/pomodoro-sync.mjs\nhttp://127.0.0.1:47821", fillcolor="#eeeeee", style="filled,dashed"];
+  other  [label="Other devices\non the same LAN", fillcolor="#eeeeee", style="filled,dashed"];
+
+  themes -> ui [label="styles and text"];
+  ui -> logic [label="user actions"];
+  logic -> data [label="read and save data"];
+  logic -> timer [label="timer commands"];
+  logic -> sync [label="sync commands"];
+  logic -> rules [label="used by the app and services", style=dashed];
+  timer -> alerts [label="session ended"];
+  timer -> queue [label="finished session"];
+  queue -> data [label="record session"];
+  alerts -> data [label="tasks due soon"];
+  sync -> data [label="export and import snapshots"];
+  timer -> store [label="timer state"];
+  data -> store;
+  store -> ls; store -> cs;
+  data -> email [label="reset email\n(HTTPS)", style=dashed];
+  sync -> helper [label="HTTP, this computer only", style=dashed];
+  helper -> other [label="encrypted messages\nover the LAN", dir=both, style=dashed];
+}
