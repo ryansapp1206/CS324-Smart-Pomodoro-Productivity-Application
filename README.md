@@ -112,7 +112,7 @@ See the [Team Contribution Report](docs/team-contribution-report.pdf) for detail
 ## AI Use Statement
 Team members used AI tools while building this project:
 - **Claude** (Anthropic): Cashton, Ryan and Abel. Used to port the interactive prototype into the working app, draft test scenarios, write documentation, review code and check accessibility.
-- **GitHub Copilot**: Cashton and Ryan. Used for code completion and suggestions.
+- **GitHub Copilot**: Cashton. Used for code completion and suggestions.
 
 All AI-generated code and text was reviewed, tested and edited by the team before it was committed. The team is responsible for the final work.
 
