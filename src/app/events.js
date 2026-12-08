@@ -12,6 +12,7 @@ import { setByPath } from '../core/utils.js';
 import { unlockAudio } from '../audio/player.js';
 import { playSound } from '../services/sound.js';
 import { ACTIONS, FORMS, LIVE_UPDATES } from '../screens/index.js';
+import { SPACE_ELEMENTS, timerActionForSpace } from './shortcuts.js';
 
 /**
  * Event delegation: one listener of each kind on the app root handles every
@@ -72,6 +73,36 @@ export function attachEventHandlers(app) {
     else if (event.key === 'Escape') handleEscapeKey(app, event);
     else if (event.key === 'Tab') trapFocusInDialog(app, event);
   });
+
+  // Space works with nothing focused, so the listener is on the document: the page body is outside the app root.
+  document.addEventListener('keydown', (event) => handleSpaceKey(app, event));
+}
+
+/**
+ * Space starts, pauses or resumes the timer when no button or field has focus.
+ * Starting moves focus to the Pause button, so the key's release is swallowed:
+ * otherwise some browsers would "click" the new button and pause straight away.
+ */
+function handleSpaceKey(app, event) {
+  if (event.key !== ' ' || event.repeat || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+  const ui = app.ui;
+  const action = timerActionForSpace(
+    {
+      signedIn: Boolean(app.user),
+      screen: ui.screen,
+      tab: ui.tab,
+      loadState: app.loadState,
+      layer: Boolean(ui.confirmDialog || ui.openModal || ui.openMenuTaskId || ui.openPopover),
+      status: app.timer.status,
+    },
+    Boolean(event.target.closest && event.target.closest(SPACE_ELEMENTS))
+  );
+  if (!action) return;
+  event.preventDefault();
+  unlockAudio();
+  playSound('click');
+  document.addEventListener('keyup', (up) => up.key === ' ' && up.preventDefault(), { once: true, capture: true });
+  ACTIONS[action](app);
 }
 
 /** Write an input's value into UI state, then refresh only what needs it. */

@@ -64,7 +64,9 @@
 .vol-btn.muted {
   color: var(--danger);
 }
-/* The slider under the mute button, for mouse and keyboard. The padding bridges the gap so it stays open. */
+/* The slider under the mute button, for mouse and keyboard. The padding bridges the gap so it stays open.
+   Touch screens don't show it (the slider is in Settings). With a mouse it is hidden by opacity, not display:
+   a display:none slider can't take keyboard focus, so Tab from the mute button would land on nothing. */
 .vol-pop {
   display: none;
   position: absolute;
@@ -83,9 +85,15 @@
   box-shadow: var(--shadow-md);
 }
 @media (hover: hover) {
-  .vol:hover .vol-pop,
-  .vol:has(:focus-visible) .vol-pop {
+  .vol-pop {
     display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .vol:hover .vol-pop,
+  .vol:focus-within .vol-pop {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 /* The longer brainrot name needs the room on a narrow phone: the sync button shows only its icon. */
