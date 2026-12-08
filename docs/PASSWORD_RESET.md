@@ -48,14 +48,14 @@ Each row is a small commit or PR of its own. There's no bundler, so call EmailJS
 
 Check each of these before merging:
 
-- [ ] A reset email arrives, and its link opens the new-password screen
-- [ ] After saving, the new password logs in and the old one doesn't
-- [ ] The same link used a second time is refused
-- [ ] A link older than 30 minutes is refused
-- [ ] A made-up `?reset=` code is refused
-- [ ] An email with no account here shows the same "check your email" screen and sends nothing
-- [ ] With the network off, the app shows "couldn't send the email" with Retry
-- [ ] The old way of setting a new password without an email no longer works
+- [x] A reset email arrives, and its link opens the new-password screen
+- [x] After saving, the new password logs in and the old one doesn't
+- [x] The same link used a second time is refused
+- [x] A link older than 30 minutes is refused
+- [x] A made-up `?reset=` code is refused
+- [x] An email with no account here shows the same "check your email" screen and sends nothing
+- [x] With the network off, the app shows "couldn't send the email" with Retry
+- [x] The old way of setting a new password without an email no longer works
 
 Known limits:
 
