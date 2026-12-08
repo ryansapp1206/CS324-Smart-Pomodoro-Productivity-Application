@@ -43,9 +43,9 @@ export function flushPendingSessions() {
           // have been queued while this one was saving.
           const remaining = (await pendingSessions()).filter((queued) => queued.id !== session.id);
           await storage.set(STORAGE_KEYS.pendingSessions, remaining);
-        } catch (error) {
-          if (error.code !== 'signed-out') console.warn('[sessions] save failed, will retry', error);
-          break; // probably offline: stop and retry later
+        } catch {
+          // Signed out or probably offline: keep the session queued, stop, and retry later.
+          break;
         }
       }
       const left = (await pendingSessions()).length;
