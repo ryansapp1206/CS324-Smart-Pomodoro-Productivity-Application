@@ -119,9 +119,23 @@ export function endNow(timer, now = Date.now()) {
   return { ...timer, status: 'running', endsAt: now };
 }
 
-/** Back to idle, optionally in another mode. The session in progress is not counted. */
+/**
+ * Back to idle, optionally in another mode. The session in progress is not counted.
+ * Going back to Focus with all 4 sessions done means the long break was stopped or
+ * skipped, so a new cycle starts.
+ */
 export function reset(timer, mode = timer.mode) {
-  return { ...timer, mode, status: 'idle', endsAt: 0, pausedRemainingMs: 0, sessionLengthMs: 0, justFinishedBreak: false };
+  const startsNewCycle = mode === 'focus' && timer.completedInCycle >= SESSIONS_PER_LONG_BREAK;
+  return {
+    ...timer,
+    mode,
+    status: 'idle',
+    endsAt: 0,
+    pausedRemainingMs: 0,
+    sessionLengthMs: 0,
+    completedInCycle: startsNewCycle ? 0 : timer.completedInCycle,
+    justFinishedBreak: false,
+  };
 }
 
 /** Stop: end early and go back to an idle Focus session. */
@@ -141,7 +155,8 @@ export function nextModeAfter(finishedMode, completedInCycle) {
 /**
  * A session reached 00:00. Returns the next timer, which modes finished and
  * started, and the focus session to save (null after a break).
- * Every 4th focus session leads to a long break; a long break resets the count.
+ * Every 4th focus session leads to a long break. The count then starts over,
+ * whether the long break was finished, stopped or skipped.
  */
 export function finish(timer, settings, now = Date.now()) {
   const finishedMode = timer.mode;
@@ -149,16 +164,16 @@ export function finish(timer, settings, now = Date.now()) {
   let session = null;
 
   if (finishedMode === 'focus') {
-    // Capped so the count can't pass 4 if a long break is skipped.
-    completedInCycle = Math.min(SESSIONS_PER_LONG_BREAK, completedInCycle + 1);
+    // Already at 4 only in a timer saved before reset() started new cycles: count this as the first.
+    completedInCycle = completedInCycle >= SESSIONS_PER_LONG_BREAK ? 1 : completedInCycle + 1;
     session = {
       id: `s_${timer.startedAt}`, // stable id, so saving twice never double counts
       startedAt: new Date(timer.startedAt || now).toISOString(),
       durationMinutes: timer.sessionMinutes || minutesFor(settings, 'focus'),
       taskId: timer.taskId || null,
     };
-  } else if (finishedMode === 'long') {
-    completedInCycle = 0;
+  } else if (finishedMode === 'long' || completedInCycle >= SESSIONS_PER_LONG_BREAK) {
+    completedInCycle = 0; // the second case: a short break taken in place of the long one
   }
 
   const nextMode = nextModeAfter(finishedMode, completedInCycle);

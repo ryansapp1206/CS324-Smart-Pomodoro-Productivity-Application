@@ -57,7 +57,7 @@ A local-first, privacy-focused productivity tool combining the Pomodoro Techniqu
 ---
 
 ## Running Automated Tests
-Run the unit, integration, system, usability, and security tests with a single command:
+Run the unit, integration, system, and security tests with a single command:
 ```bash
 npm test
 ```

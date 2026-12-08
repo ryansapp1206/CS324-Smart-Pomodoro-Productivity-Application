@@ -134,3 +134,54 @@ test('UT-11 dev speed: a sped-up session ends sooner but keeps the same time lef
   assert.equal(rules.remainingMs(fast, settings(), T0 + 5 * MIN), 20 * MIN);
   assert.equal(fast.endsAt, T0 + 5 * MIN + (20 * MIN) / 60);
 });
+
+// Runs four focus sessions (with short breaks between), ending on an idle long break.
+function timerAtLongBreak() {
+  let timer = rules.createIdleTimer();
+  for (let i = 1; i <= 4; i++) {
+    timer = rules.finish(rules.start(timer, settings(), T0), settings(), T0 + 25 * MIN).timer;
+    if (i < 4) timer = rules.finish(rules.start(timer, settings(), T0), settings(), T0 + 5 * MIN).timer;
+  }
+  assert.equal(timer.mode, 'long');
+  return timer;
+}
+
+// Finishes focus sessions one after another, stopping every break, and lists the break each one led to.
+function breaksAfter(timer, sessions) {
+  const breaks = [];
+  for (let i = 0; i < sessions; i++) {
+    const result = rules.finish(rules.start(timer, settings(), T0), settings(), T0 + 25 * MIN);
+    breaks.push(result.nextMode);
+    timer = rules.stop(result.timer);
+  }
+  return breaks;
+}
+
+test('UT-49 stopping the long break starts a new cycle, so the next long break is 4 sessions later', () => {
+  const stopped = rules.stop(rules.start(timerAtLongBreak(), settings(), T0));
+  assert.equal(stopped.mode, 'focus');
+  assert.equal(stopped.completedInCycle, 0);
+  assert.deepEqual(breaksAfter(stopped, 8), ['short', 'short', 'short', 'long', 'short', 'short', 'short', 'long']);
+});
+
+test('UT-50 skipping the long break starts a new cycle too', () => {
+  // Switched straight to Focus.
+  assert.deepEqual(breaksAfter(rules.reset(timerAtLongBreak(), 'focus'), 4), ['short', 'short', 'short', 'long']);
+  // Took a short break in place of the long one.
+  const shortBreak = rules.start(rules.reset(timerAtLongBreak(), 'short'), settings(), T0);
+  const afterShort = rules.finish(shortBreak, settings(), T0 + 5 * MIN).timer;
+  assert.equal(afterShort.completedInCycle, 0);
+  // A timer saved at 4 by an older version recovers.
+  assert.deepEqual(breaksAfter({ ...rules.createIdleTimer(), completedInCycle: 4 }, 4), ['short', 'short', 'short', 'long']);
+});
+
+test('UT-51 stopping or resetting a focus session or short break keeps the cycle count', () => {
+  const afterTwo = { ...rules.createIdleTimer(), completedInCycle: 2 };
+  assert.equal(rules.stop(rules.start(afterTwo, settings(), T0)).completedInCycle, 2);
+  assert.equal(rules.reset(rules.start(afterTwo, settings(), T0)).completedInCycle, 2);
+  assert.equal(rules.stop({ ...afterTwo, mode: 'short' }).completedInCycle, 2);
+  // Resetting the long break itself keeps the long break.
+  const resetLong = rules.reset(rules.start(timerAtLongBreak(), settings(), T0));
+  assert.equal(resetLong.mode, 'long');
+  assert.equal(resetLong.completedInCycle, 4);
+});
